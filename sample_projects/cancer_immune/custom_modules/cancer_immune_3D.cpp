@@ -78,24 +78,24 @@ void create_immune_cell_type( void )
 	
 	// reduce o2 uptake 
 	
-	pImmuneCell->phenotype.secretion.uptake_rates[oxygen_ID] *= 
+	pImmuneCell->phenotype.secretion.uptake_rates()[oxygen_ID] *= 
 		parameters.doubles("immune_o2_relative_uptake");  
 	
-	pImmuneCell->phenotype.mechanics.cell_cell_adhesion_strength *= 
+	pImmuneCell->phenotype.mechanics.cell_cell_adhesion_strength() *= 
 		parameters.doubles("immune_relative_adhesion"); 
-	pImmuneCell->phenotype.mechanics.cell_cell_repulsion_strength *= 
+	pImmuneCell->phenotype.mechanics.cell_cell_repulsion_strength() *= 
 		parameters.doubles("immune_relative_repulsion"); 
 		
 	// figure out mechanics parameters 
 	
-	pImmuneCell->phenotype.mechanics.relative_maximum_attachment_distance 
-		= pImmuneCell->custom_data["max_attachment_distance"] / pImmuneCell->phenotype.geometry.radius ; 
+	pImmuneCell->phenotype.mechanics.relative_maximum_attachment_distance() 
+		= pImmuneCell->custom_data["max_attachment_distance"] / pImmuneCell->phenotype.geometry.radius() ; 
 		
-	pImmuneCell->phenotype.mechanics.attachment_elastic_constant 
+	pImmuneCell->phenotype.mechanics.attachment_elastic_constant() 
 		= pImmuneCell->custom_data["elastic_coefficient"]; 		
 	
-	pImmuneCell->phenotype.mechanics.relative_detachment_distance 
-		= pImmuneCell->custom_data["max_attachment_distance" ] / pImmuneCell->phenotype.geometry.radius ; 		
+	pImmuneCell->phenotype.mechanics.relative_detachment_distance() 
+		= pImmuneCell->custom_data["max_attachment_distance" ] / pImmuneCell->phenotype.geometry.radius() ; 		
 	
 	// set functions 
 	
@@ -141,13 +141,13 @@ void create_cell_types( void )
 	initialize_cell_definitions_from_pugixml(); 
 	
 	// change the max cell-cell adhesion distance 
-	cell_defaults.phenotype.mechanics.relative_maximum_attachment_distance = 
-		cell_defaults.custom_data["max_attachment_distance"] / cell_defaults.phenotype.geometry.radius;
+	cell_defaults.phenotype.mechanics.relative_maximum_attachment_distance() = 
+		cell_defaults.custom_data["max_attachment_distance"] / cell_defaults.phenotype.geometry.radius();
 		
-	cell_defaults.phenotype.mechanics.relative_detachment_distance 
-		= cell_defaults.custom_data["max_attachment_distance"] / cell_defaults.phenotype.geometry.radius ; 
+	cell_defaults.phenotype.mechanics.relative_detachment_distance() 
+		= cell_defaults.custom_data["max_attachment_distance"] / cell_defaults.phenotype.geometry.radius() ; 
 		
-	cell_defaults.phenotype.mechanics.attachment_elastic_constant 
+	cell_defaults.phenotype.mechanics.attachment_elastic_constant() 
 		= cell_defaults.custom_data[ "elastic_coefficient" ];	
 		
 	cell_defaults.functions.update_phenotype = tumor_cell_phenotype_with_and_immune_stimulation; 
@@ -200,7 +200,7 @@ void introduce_immune_cells( void )
 	// for the loop, deal with the (faster) norm squared 
 	for( int i=0; i < (*all_cells).size() ; i++ )
 	{
-		temp_radius = norm_squared( (*all_cells)[i]->position ); 
+		temp_radius = norm_squared( to_vector3((*all_cells)[i]->position()) ); 
 		if( temp_radius > tumor_radius )
 		{ tumor_radius = temp_radius; }
 	}
@@ -275,7 +275,7 @@ void setup_tissue( void )
 {
 	// place a cluster of tumor cells at the center 
 	
-	double cell_radius = cell_defaults.phenotype.geometry.radius; 
+	double cell_radius = cell_defaults.phenotype.geometry.radius(); 
 	double cell_spacing = 0.95 * 2.0 * cell_radius; 
 	
 	double tumor_radius = 
@@ -341,7 +341,7 @@ void tumor_cell_phenotype_with_and_immune_stimulation( Cell* pCell, Phenotype& p
 	static int immune_factor_index = microenvironment.find_density_index( "immunostimulatory factor" ); 
 	double o2 = pCell->nearest_density_vector()[o2_index];	
 
-	phenotype.secretion.secretion_rates[immune_factor_index] = 10.0; 
+	phenotype.secretion.secretion_rates()[immune_factor_index] = 10.0; 
 	
 	update_cell_and_death_parameters_O2_based(pCell,phenotype,dt);
 	
@@ -349,7 +349,7 @@ void tumor_cell_phenotype_with_and_immune_stimulation( Cell* pCell, Phenotype& p
 	// set it to secrete the immunostimulatory factor 
 	if( phenotype.death.dead == true )
 	{
-		phenotype.secretion.secretion_rates[immune_factor_index] = 10; 
+		phenotype.secretion.secretion_rates()[immune_factor_index] = 10; 
 		pCell->functions.update_phenotype = NULL; 		
 		return; 
 	}
@@ -367,7 +367,7 @@ std::vector<std::string> cancer_immune_coloring_function( Cell* pCell )
 	// immune are black
 	std::vector< std::string > output( 4, "black" ); 
 	
-	if( pCell->type == 1 )
+	if( pCell->type() == 1 )
 	{ 
 		output[0] = "lime";
 		output[1] = "lime";
@@ -422,8 +422,8 @@ std::vector<std::string> cancer_immune_coloring_function( Cell* pCell )
 /*
 void add_elastic_velocity( Cell* pActingOn, Cell* pAttachedTo , double elastic_constant )
 {
-	std::vector<double> displacement = pAttachedTo->position - pActingOn->position; 
-	axpy( &(pActingOn->velocity) , elastic_constant , displacement ); 
+	std::vector<double> displacement = pAttachedTo->position() - pActingOn->position(); 
+	axpy( &(pActingOn->velocity()) , elastic_constant , displacement );
 	
 	return; 
 }
@@ -520,14 +520,18 @@ void immune_cell_motility( Cell* pCell, Phenotype& phenotype, double dt )
 	// if not docked, attempt biased chemotaxis 
 	if( pCell->state.attached_cells.size() == 0 )
 	{
-		phenotype.motility.is_motile = true; 
+		phenotype.motility.is_motile() = true; 
+
+		int dims = phenotype.motility.restrict_to_2D() ? 2 : 3;
+
+		for ( int i=0; i < dims; i++ )
+		{ phenotype.motility.migration_bias_direction()[i] = pCell->nearest_gradient(immune_factor_index)[i]; }
 		
-		phenotype.motility.migration_bias_direction = pCell->nearest_gradient(immune_factor_index);	
-		normalize( &( phenotype.motility.migration_bias_direction ) );			
+		normalize( phenotype.motility.migration_bias_direction(), dims );			
 	}
 	else
 	{
-		phenotype.motility.is_motile = false; 
+		phenotype.motility.is_motile() = false; 
 	}
 	
 	return; 
@@ -570,7 +574,7 @@ bool immune_cell_attempt_attachment( Cell* pAttacker, Cell* pTarget , double dt 
 	
 	if( pTarget->custom_data[oncoprotein_i] > oncoprotein_threshold && pTarget->phenotype.death.dead == false )
 	{
-		std::vector<double> displacement = pTarget->position - pAttacker->position;
+		std::vector<double> displacement = to_vector3(pTarget->position()) - to_vector3(pAttacker->position());
 		double distance_scale = norm( displacement ); 
 		if( distance_scale > max_attachment_distance )
 		{ return false; } 
@@ -679,7 +683,7 @@ void immune_cell_rule( Cell* pCell, Phenotype& phenotype, double dt )
 		if( detach_me )
 		{
 			detach_cells( pCell, pCell->state.attached_cells[0] ); 
-			phenotype.motility.is_motile = true; 
+			phenotype.motility.is_motile() = true; 
 		}
 		return; 
 	}
@@ -690,19 +694,19 @@ void immune_cell_rule( Cell* pCell, Phenotype& phenotype, double dt )
 	if( immune_cell_check_neighbors_for_attachment( pCell , dt) )
 	{
 		// set motility off 
-		phenotype.motility.is_motile = false; 
+		phenotype.motility.is_motile() = false; 
 		return; 
 	}
-	phenotype.motility.is_motile = true; 
+	phenotype.motility.is_motile() = true; 
 	
 	return; 
 }
 
 void adhesion_contact_function( Cell* pActingOn, Phenotype& pao, Cell* pAttachedTo, Phenotype& pat , double dt )
 {
-	std::vector<double> displacement = pAttachedTo->position - pActingOn->position; 
+	std::vector<double> displacement = to_vector3(pAttachedTo->position()) - to_vector3(pActingOn->position());
 	
-	static double max_elastic_displacement = pao.geometry.radius * pao.mechanics.relative_detachment_distance; 
+	static double max_elastic_displacement = pao.geometry.radius() * pao.mechanics.relative_detachment_distance(); 
 	static double max_displacement_squared = max_elastic_displacement*max_elastic_displacement; 
 	
 	// detach cells if too far apart 
@@ -713,7 +717,7 @@ void adhesion_contact_function( Cell* pActingOn, Phenotype& pao, Cell* pAttached
 		return; 
 	}
 	
-	axpy( &(pActingOn->velocity) , pao.mechanics.attachment_elastic_constant , displacement ); 
+	axpy( pActingOn->velocity() , pao.mechanics.attachment_elastic_constant() , displacement ); 
 	
 	return; 
 }

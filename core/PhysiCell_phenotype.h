@@ -73,7 +73,10 @@
 #include <unordered_map>
 #include <map> 
 
-#include "../BioFVM/BioFVM.h" 
+#include "../BioFVM/BioFVM_microenvironment_interface.h"
+#include "../BioFVM/BioFVM_basic_agent_interface.h"
+
+#include "../mechanics/PhysiCell_mechanics_agent_interface.h"
 
 #include "../modules/PhysiCell_settings.h"
 
@@ -357,25 +360,41 @@ class Volume
 	void multiply_by_ratio(double); // done 
 };
 
+class Radius_Data
+{
+public:
+	double radius;
+
+	Radius_Data();
+};
+
 class Geometry
 {
+ private:
+ 	Mechanics_Agent_Interface* pCell;
+	Cell_Definition* pCD;
  public:
-	double radius; 
+	double& radius() const; 
 	double nuclear_radius; 
 	double surface_area; 
 	
 	double polarity; 
 	
 	Geometry(); // done 
+
+	Geometry& operator=( const Geometry& rhs );
 	
 	void update_radius( Cell* pCell, Phenotype& phenotype, double dt ); // done 
 	void update_nuclear_radius( Cell* pCell, Phenotype& phenotype, double dt ); // done 
 	void update_surface_area( Cell* pCell, Phenotype& phenotype, double dt ); // done 
 	
 	void update( Cell* pCell, Phenotype& phenotype, double dt ); // done 
+	
+	void sync_to_cell( Mechanics_Agent_Interface* pCell ); 
+	void sync_to_cell_definition( Cell_Definition* pCD ); 
 };
 
-class Mechanics
+class Mechanics_Data
 {
  private:
  public:
@@ -386,10 +405,6 @@ class Mechanics
 	double cell_BM_repulsion_strength; 
 
 	std::vector<double> cell_adhesion_affinities; 
-	double& cell_adhesion_affinity( std::string type_name ); // done 
-	void sync_to_cell_definitions(); // done 
-	void set_fully_heterotypic( void ); // done 
-	void set_fully_homotypic( Cell* pCell ); // done 
 
 	// this is a multiple of the cell (equivalent) radius
 	double relative_maximum_adhesion_distance; 
@@ -408,18 +423,60 @@ class Mechanics
 	double relative_maximum_attachment_distance; 
 	double relative_detachment_distance; 
 	double maximum_attachment_rate; 
+
+	Mechanics_Data();
+	void sync_to_cell_definitions();
+};
+
+class Mechanics
+{
+ private:
+ 	Mechanics_Agent_Interface* pCell;
+	Cell_Definition* pCD;
+ public:
+	double& cell_cell_adhesion_strength() const; 
+	double& cell_BM_adhesion_strength() const;
+
+	double& cell_cell_repulsion_strength() const;
+	double& cell_BM_repulsion_strength() const; 
+
+	double* cell_adhesion_affinities() const; 
+	double& cell_adhesion_affinity( std::string type_name ); // done 
+	void set_fully_heterotypic( void ); // done 
+	void set_fully_homotypic( Cell* pCell ); // done 
+
+	// this is a multiple of the cell (equivalent) radius
+	double& relative_maximum_adhesion_distance() const; 
+	// double maximum_adhesion_distance; // needed? 
+
+	/* for spring attachments */ 
+
+	int& maximum_number_of_attachments() const; 
+	double& attachment_elastic_constant() const; 
+
+	double& attachment_rate() const; 
+	double& detachment_rate() const; 
+
+	/* to be deprecated */ 
+
+	double& relative_maximum_attachment_distance() const; 
+	double& relative_detachment_distance() const; 
+	double& maximum_attachment_rate() const; 
 	
-	Mechanics(); // done 
+	// Mechanics(); // done 
 	
 	void set_relative_maximum_adhesion_distance( double new_value ); // done 
 	void set_relative_equilibrium_distance( double new_value ); // done 
 	
 	void set_absolute_equilibrium_distance( Phenotype& phenotype, double new_value ); // done 
 	
-	
+	void sync_to_cell( Mechanics_Agent_Interface* pCell ); 
+	void sync_to_cell_definition( Cell_Definition* pCD ); 
+
+	Mechanics& operator=( const Mechanics& rhs );
 };
 
-class Motility
+class Motility_Data
 {
  public:
 	bool is_motile; 
@@ -444,39 +501,94 @@ class Motility
 	
 	// advanced chemotaxis 
 	std::vector<double> chemotactic_sensitivities; 
-	double& chemotactic_sensitivity( std::string name ); 
+		
+	Motility_Data(); // done 
 	
 	void sync_to_current_microenvironment( void ); 
-	void sync_to_microenvironment( Microenvironment* pNew_Microenvironment ); 
+	void sync_to_microenvironment( Microenvironment_Interface* pNew_Microenvironment ); 
+};
+
+class Motility
+{
+ private:
+ 	Mechanics_Agent_Interface* pCell;
+	Cell_Definition* pCD;
+ public:
+	bool& is_motile() const; 
+ 
+	double& persistence_time() const; // mean time to keep going in one direction 
+		// before resampling for a new direction. 
+	double& migration_speed() const; // migration speed along chosen direction, 
+		// in absence of all other adhesive / repulsive forces 
 	
+	double* migration_bias_direction() const; // a unit vector
+		// random motility is biased in this direction (e.g., chemotaxis)
+	double& migration_bias() const; // how biased is motility
+		// if 0, completely random. if 1, deterministic along the bias vector 
 		
-	Motility(); // done 
+	bool& restrict_to_2D() const; 
+		// if true, set random motility to 2D only. 
+		
+	double* motility_vector() const; 
+	
+	int& chemotaxis_index() const; 
+	int& chemotaxis_direction() const; 
+	
+	// advanced chemotaxis 
+	double* chemotactic_sensitivities() const; 
+	double& chemotactic_sensitivity( std::string name ); 
+	
+	void sync_to_cell( Mechanics_Agent_Interface* pCell ); 
+	void sync_to_cell_definition( Cell_Definition* pCD ); 
+
+	Motility& operator=( const Motility& rhs );
+};
+
+class Secretion_Data
+{
+ public:
+	std::vector<double> secretion_rates;
+	std::vector<double> uptake_rates;
+	std::vector<double> saturation_densities;
+	std::vector<double> net_export_rates;
+
+	Secretion_Data();
+
+	void sync_to_current_microenvironment( void );
+	void sync_to_microenvironment( Microenvironment_Interface* pNew_Microenvironment );
 };
 
 class Secretion
 {
  private:
+ 	Basic_Agent_Interface* pCell;
+	Cell_Definition* pCD;
  public:
-	Microenvironment* pMicroenvironment; 
+	Microenvironment_Interface* pMicroenvironment; 
 	
-	std::vector<double> secretion_rates; 
-	std::vector<double> uptake_rates; 
-	std::vector<double> saturation_densities;
-	std::vector<double> net_export_rates; 
+	double* secretion_rates() const; 
+	double* uptake_rates() const; 
+	double* saturation_densities() const;
+	double* net_export_rates() const; 
 	
-	// in the default constructor, we'll size to the default microenvironment, if 
-	// specified. (This ties to BioFVM.) 
+	// in the constructor, we'll set pMicroenvironment to the current 
+	// default microenvironment.
 	Secretion(); // done 
 
-	// use this to properly size the secretion parameters to the microenvironment in 
-	// pMicroenvironment
+	Secretion& operator=( const Secretion& rhs );
+
+	// use this to assign the microenvironment to this secretion model
 	void sync_to_current_microenvironment( void ); // done 
+
+	void advance( Basic_Agent_Interface* pCell, Phenotype& phenotype , double dt ); 
 	
-	void advance( Basic_Agent* pCell, Phenotype& phenotype , double dt ); 
-	
-	// use this to properly size the secretion parameters to the microenvironment 
-	void sync_to_microenvironment( Microenvironment* pNew_Microenvironment ); // done 
-	
+	// use this to assign the microenvironment to this secretion model
+	void sync_to_microenvironment( Microenvironment_Interface* pNew_Microenvironment ); // done 
+
+	// use this 
+	void sync_to_cell( Basic_Agent_Interface* pCell ); 
+	void sync_to_cell_definition( Cell_Definition* pCD ); 
+
 	void set_all_secretion_to_zero( void ); // NEW
 	void set_all_uptake_to_zero( void ); // NEW
 	void scale_all_secretion_by_factor( double factor ); // NEW
@@ -551,27 +663,43 @@ class Bools
 		Bools(); 
 };
 
+class Molecular_Data
+{
+ public:
+	std::vector<double> internalized_total_substrates;
+	std::vector<double> fraction_released_at_death;
+	std::vector<double> fraction_transferred_when_ingested;
+
+	Molecular_Data();
+
+	void sync_to_current_microenvironment( void );
+	void sync_to_microenvironment( Microenvironment_Interface* pNew_Microenvironment );
+};
+
 class Molecular
 {
 	private:
+ 		Basic_Agent_Interface* pCell;
+		Cell_Definition* pCD;
 	public: 
-		Microenvironment* pMicroenvironment; 
+		Microenvironment_Interface* pMicroenvironment; 
 	
 		// model much of this from Secretion 
 		Molecular(); 
+
+		Molecular& operator=( const Molecular& rhs );
  	
-		// we'll set this to replace BioFVM's version		
-		std::vector<double> internalized_total_substrates; 
+		double* internalized_total_substrates() const; 
 
 		// for each substrate, a fraction 0 <= f <= 1 of the 
 		// total internalized substrate is released back inot
 		// the environment at death 
-		std::vector<double> fraction_released_at_death; 
+		double* fraction_released_at_death() const; 
 
 		// for each substrate, a fraction 0 <= f <= 1 of the 
 		// total internalized substrate is transferred to the  
 		// predatory cell when ingested 
-		std::vector<double> fraction_transferred_when_ingested; 
+		double* fraction_transferred_when_ingested() const; 
 		
 		/* prototyping / beta in 1.5.0 */ 
 		// Boolean, Integer, and Double parameters
@@ -605,10 +733,11 @@ class Molecular
 		
 		// use this to properly size the secretion parameters to the microenvironment in 
 		// pMicroenvironment
-		void sync_to_microenvironment( Microenvironment* pNew_Microenvironment ); // done 
+		void sync_to_microenvironment( Microenvironment_Interface* pNew_Microenvironment ); // done 
 		
 		// use this 
-		void sync_to_cell( Basic_Agent* pCell ); 
+		void sync_to_cell( Basic_Agent_Interface* pCell ); 
+		void sync_to_cell_definition( Cell_Definition* pCD ); 
 
 		// ease of access 
 		double&  internalized_total_substrate( std::string name ); 
@@ -802,7 +931,7 @@ class Phenotype
 
 	void sync_to_functions( Cell_Functions& functions ); // done 
 	
-	void sync_to_microenvironment( Microenvironment* pMicroenvironment ); 
+	void sync_to_microenvironment( Microenvironment_Interface* pMicroenvironment ); 
 	
 	// make sure cycle, death, etc. are synced to the defaults. 
 	void sync_to_default_functions( void ); // done 

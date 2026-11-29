@@ -88,6 +88,12 @@ std::vector<double> normalize( std::vector<double>& v );
 
 // this one normalizes v
 void normalize( std::vector<double>* v ); 
+// overload for raw pointer (assumes 3 components)
+void normalize( double* v, int n = 3 );
+
+// copy 3 consecutive coordinates (e.g. a position) into a vector
+inline std::vector<double> to_vector3( const double* p )
+{ return { p[0] , p[1] , p[2] }; }
 
 double norm_squared( const std::vector<double>& v ); 
 double norm( const std::vector<double>& v ); 
@@ -103,9 +109,16 @@ void randomize( std::vector<double>* v );
 /* axpy and related BLAS-type operations */ 
 
 // y = y + a*x 
+void axpy( std::vector<double>* y, const double& a , const double* x );
+// y = y + a*x 
 void axpy( std::vector<double>* y, const double& a , const std::vector<double>& x );
 // y = y + a.*x
 void axpy( std::vector<double>* y, const std::vector<double>& a , const std::vector<double>& x ); 
+
+// y = y + a*x  (y is a raw double array)
+void axpy( double* y, const double& a , const std::vector<double>& x );
+// y = y + a*x  (y and x are raw double arrays of length n)
+void axpy( double* y, const double& a , const double* x, int n = 3 );
 
 // y = y - a*x 
 void naxpy( std::vector<double>* y, const double& a , const std::vector<double>& x );
@@ -129,6 +142,7 @@ void double_axpy_div( std::vector<double>* y, std::vector<double>& a1 , std::vec
 
 // turn a delimited character array (e.g., csv) into a vector of doubles
 
+void csv_to_vector( const char* buffer , double* vect); 
 void csv_to_vector( const char* buffer , std::vector<double>& vect ); 
 char* vector_to_csv( const std::vector<double>& vect );
 void vector_to_csv_safe( const std::vector<double>& vect , char*& buffer );
@@ -138,10 +152,12 @@ void list_to_vector( const char* buffer , std::vector<double>& vect , char delim
 char* vector_to_list( const std::vector<double>& vect , char delim );
 void vector_to_list_safe( const std::vector<double>& vect , char*& buffer , char delim );
 void vector_to_list( const std::vector<double>& vect , char*& buffer , char delim );
+void ptr_to_list( const double* vect , int size , char*& buffer , char delim );
 
 void vector3_to_list( const std::vector<double>& vect , char*& buffer , char delim ); 
 
 double dot_product( const std::vector<double>& a , const std::vector<double>& b );
+double dot_product( const std::vector<double>& a , const double* b );
 std::vector<double> cross_product( const std::vector<double>& a , const std::vector<double>& b );
     
 };

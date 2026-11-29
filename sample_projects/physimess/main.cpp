@@ -73,12 +73,15 @@
 #include <omp.h>
 #include <fstream>
 
+#include "./BioFVM/BioFVM.h"
 #include "./core/PhysiCell.h"
 #include "./modules/PhysiCell_standard_modules.h" 
 
 // put custom code modules here! 
 
 #include "./custom_modules/custom.h" 
+#include "addons/PhysiMeSS/PhysiMeSS_implementation.h"
+#include "core_interface/PhysiCell_core_implementation.h"
 	
 using namespace BioFVM;
 using namespace PhysiCell;
@@ -86,6 +89,8 @@ using namespace PhysiCell;
 int main( int argc, char* argv[] )
 {
 	// load and parse settings file(s)
+
+	PhysiCell::CoreImplementation::set_instance(PhysiMeSS_core_implementation::get_instance());
 	
 	bool XML_status = false; 
 	char copy_command [1024]; 

@@ -197,7 +197,7 @@ void setup_tissue( void )
 	// custom placement 
 
 	Cell_Definition* pCD = find_cell_definition( "cancer cell"); 
-	double cell_radius = pCD->phenotype.geometry.radius; 
+	double cell_radius = pCD->phenotype.geometry.radius(); 
 	double cell_spacing = 0.95 * 2.0 * cell_radius; 
 	
 	double tumor_radius = parameters.doubles( "tumor_radius" ); // 250.0; 
@@ -336,7 +336,7 @@ std::vector<std::string> heterogeneity_coloring_function( Cell* pCell )
 	// immune are black
 	std::vector< std::string > output( 4, "black" ); 
 	
-	if( pCell->type == 1 )
+	if( pCell->type() == 1 )
 	{ return output; } 
 	
 	// live cells are green, but shaded by oncoprotein value 

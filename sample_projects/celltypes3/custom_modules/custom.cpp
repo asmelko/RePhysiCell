@@ -277,7 +277,7 @@ std::vector<std::string> regular_colors( Cell* pCell )
 
 	// color live C 
 		
-	if( pCell->type == A_type )
+	if( pCell->type() == A_type )
 	{
 		 output[0] = parameters.strings("A_color");  
 		 output[2] = parameters.strings("A_color");  
@@ -285,7 +285,7 @@ std::vector<std::string> regular_colors( Cell* pCell )
 	
 	// color live B
 
-	if( pCell->type == B_type )
+	if( pCell->type() == B_type )
 	{
 		 output[0] = parameters.strings("B_color");  
 		 output[2] = parameters.strings("B_color");  
@@ -293,7 +293,7 @@ std::vector<std::string> regular_colors( Cell* pCell )
 	
 	// color live C
 
-	if( pCell->type == C_type )
+	if( pCell->type() == C_type )
 	{
 		 output[0] = parameters.strings("C_color");  
 		 output[2] = parameters.strings("C_color");  
@@ -342,10 +342,10 @@ std::vector<std::string> pseudo_fluorescence( Cell* pCell )
 
 	// color live A
 		
-	if( pCell->type == A_type )
+	if( pCell->type() == A_type )
 	{
-		value = pCell->phenotype.secretion.secretion_rates[nA] 
-			/ ( 0.001 + pCD_A->phenotype.secretion.secretion_rates[nA] ) ;
+		value = pCell->phenotype.secretion.secretion_rates()[nA] 
+			/ ( 0.001 + pCD_A->phenotype.secretion.secretion_rates()[nA] ) ;
 			
 		value *= (1.0-pCell->phenotype.volume.fluid_fraction) * max_fluorescence;  
 		if( pCell->phenotype.death.dead == true )
@@ -355,10 +355,10 @@ std::vector<std::string> pseudo_fluorescence( Cell* pCell )
 	
 	// color live B
 
-	if( pCell->type == B_type )
+	if( pCell->type() == B_type )
 	{
-		value = pCell->phenotype.secretion.secretion_rates[nB] 
-			/ ( 0.001 + pCD_B->phenotype.secretion.secretion_rates[nB] ); 
+		value = pCell->phenotype.secretion.secretion_rates()[nB] 
+			/ ( 0.001 + pCD_B->phenotype.secretion.secretion_rates()[nB] ); 
 		value *= (1.0-pCell->phenotype.volume.fluid_fraction) * max_fluorescence;  
 		if( pCell->phenotype.death.dead == true )
 		{ value = (1.0-pCell->phenotype.volume.fluid_fraction) * max_fluorescence; }
@@ -367,10 +367,10 @@ std::vector<std::string> pseudo_fluorescence( Cell* pCell )
 	
 	// color live C
 
-	if( pCell->type == C_type )
+	if( pCell->type() == C_type )
 	{
-		value = pCell->phenotype.secretion.secretion_rates[nC] 
-			/ ( 0.001 + pCD_C->phenotype.secretion.secretion_rates[nC] ); 
+		value = pCell->phenotype.secretion.secretion_rates()[nC] 
+			/ ( 0.001 + pCD_C->phenotype.secretion.secretion_rates()[nC] ); 
 		value *= (1.0-pCell->phenotype.volume.fluid_fraction) * max_fluorescence;  
 		if( pCell->phenotype.death.dead == true )
 		{ value = (1.0-pCell->phenotype.volume.fluid_fraction) * max_fluorescence; }
@@ -491,7 +491,7 @@ void A_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 
 		phenotype.secretion.set_all_secretion_to_zero(); 
 		phenotype.secretion.set_all_uptake_to_zero(); 
-		phenotype.motility.is_motile = false; 
+		phenotype.motility.is_motile() = false; 
 
 		pCell->functions.update_phenotype = NULL; 
 		return; 
@@ -507,7 +507,7 @@ void A_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	double B = pCell->nearest_density_vector()[nB];
 	double C = pCell->nearest_density_vector()[nC];
 	double R = pCell->nearest_density_vector()[nR];
-	double p = pCell->state.simple_pressure; 
+	double p = pCell->simple_pressure(); 
 
 	// necrotic death rate 
 	static double base_necrosis_rate = pCD->phenotype.death.rates[nNecrosis];
@@ -577,7 +577,7 @@ void A_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// R 
 	sig.add_effect( C , parameters.strings("A_speed_R") );	
 
-	phenotype.motility.migration_speed = sig.compute_effect();
+	phenotype.motility.migration_speed() = sig.compute_effect();
 
 	// secretion 
 	static double base_secretion = parameters.doubles("A_base_secretion");
@@ -594,7 +594,7 @@ void A_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// R 
 	sig.add_effect( R , parameters.strings("A_signal_R") );	
 
-	phenotype.secretion.secretion_rates[nA] = sig.compute_effect();
+	phenotype.secretion.secretion_rates()[nA] = sig.compute_effect();
 
 	return; 
 }
@@ -611,7 +611,7 @@ void B_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 
 		phenotype.secretion.set_all_secretion_to_zero(); 
 		phenotype.secretion.set_all_uptake_to_zero(); 
-		phenotype.motility.is_motile = false; 
+		phenotype.motility.is_motile() = false; 
 
 		pCell->functions.update_phenotype = NULL; 
 		return; 
@@ -627,7 +627,7 @@ void B_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	double B = pCell->nearest_density_vector()[nB];
 	double C = pCell->nearest_density_vector()[nC];
 	double R = pCell->nearest_density_vector()[nR];
-	double p = pCell->state.simple_pressure; 
+	double p = pCell->simple_pressure(); 
 
 	// necrotic death rate 
 	static double base_necrosis_rate = pCD->phenotype.death.rates[nNecrosis];
@@ -695,7 +695,7 @@ void B_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// R 
 	sig.add_effect( C , parameters.strings("B_speed_R") );	
 
-	phenotype.motility.migration_speed = sig.compute_effect();
+	phenotype.motility.migration_speed() = sig.compute_effect();
 
 	// secretion 
 
@@ -714,7 +714,7 @@ void B_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// R 
 	sig.add_effect( R , parameters.strings("B_signal_R") );	
 
-	phenotype.secretion.secretion_rates[nB] = sig.compute_effect();
+	phenotype.secretion.secretion_rates()[nB] = sig.compute_effect();
 
 	return; 
 }
@@ -731,7 +731,7 @@ void C_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 
 		phenotype.secretion.set_all_secretion_to_zero(); 
 		phenotype.secretion.set_all_uptake_to_zero(); 
-		phenotype.motility.is_motile = false; 
+		phenotype.motility.is_motile() = false; 
 
 		pCell->functions.update_phenotype = NULL; 
 		return; 
@@ -747,7 +747,7 @@ void C_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	double B = pCell->nearest_density_vector()[nB];
 	double C = pCell->nearest_density_vector()[nC];
 	double R = pCell->nearest_density_vector()[nR];
-	double p = pCell->state.simple_pressure; 
+	double p = pCell->simple_pressure(); 
 
 	// necrotic death rate 
 	static double base_necrosis_rate = pCD->phenotype.death.rates[nNecrosis];
@@ -817,7 +817,7 @@ void C_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// R 
 	sig.add_effect( C , parameters.strings("C_speed_R") );	
 
-	phenotype.motility.migration_speed = sig.compute_effect();
+	phenotype.motility.migration_speed() = sig.compute_effect();
 
 	// secretion 
 
@@ -836,7 +836,7 @@ void C_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// R 
 	sig.add_effect( R , parameters.strings("C_signal_R") );	
 
-	phenotype.secretion.secretion_rates[nC] = sig.compute_effect();
+	phenotype.secretion.secretion_rates()[nC] = sig.compute_effect();
 
 	return; 
 }
@@ -980,28 +980,28 @@ void SVG_plot_dark( std::string filename , Microenvironment& M, double z_slice ,
 		Cell* pC = (*all_cells)[i]; // global_cell_list[i]; 
   
 		static std::vector<std::string> Colors; 
-		if( fabs( (pC->position)[2] - z_slice ) < pC->phenotype.geometry.radius )
+		if( fabs( (pC->position())[2] - z_slice ) < pC->phenotype.geometry.radius() )
 		{
-			double r = pC->phenotype.geometry.radius ; 
+			double r = pC->phenotype.geometry.radius() ; 
 			double rn = pC->phenotype.geometry.nuclear_radius ; 
-			double z = fabs( (pC->position)[2] - z_slice) ; 
+			double z = fabs( (pC->position())[2] - z_slice) ; 
    
 			Colors = cell_coloring_function( pC ); 
 
-			os << "   <g id=\"cell" << pC->ID << "\">" << std::endl; 
+			os << "   <g id=\"cell" << pC->ID() << "\">" << std::endl;
   
 			// figure out how much of the cell intersects with z = 0 
    
 			double plot_radius = sqrt( r*r - z*z ); 
 
-			Write_SVG_circle( os, (pC->position)[0]-X_lower, (pC->position)[1]-Y_lower, 
+			Write_SVG_circle( os, (pC->position())[0]-X_lower, (pC->position())[1]-Y_lower, 
 				plot_radius , 0.5, Colors[1], Colors[0] ); 
 
 			// plot the nucleus if it, too intersects z = 0;
 			if( fabs(z) < rn && PhysiCell_SVG_options.plot_nuclei == true )
 			{   
 				plot_radius = sqrt( rn*rn - z*z ); 
-			 	Write_SVG_circle( os, (pC->position)[0]-X_lower, (pC->position)[1]-Y_lower, 
+			 	Write_SVG_circle( os, (pC->position())[0]-X_lower, (pC->position())[1]-Y_lower, 
 					plot_radius, 0.5, Colors[3],Colors[2]); 
 			}					  
 			os << "   </g>" << std::endl;

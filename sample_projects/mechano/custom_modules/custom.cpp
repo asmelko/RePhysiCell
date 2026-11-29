@@ -133,31 +133,31 @@ void create_cell_types( void )
 
 /*
 	Cell_Definition* pCD = find_cell_definition( "cancer"); 
-	pCD->phenotype.mechanics.maximum_number_of_attachments = 6; 
-	pCD->phenotype.mechanics.attachment_elastic_constant = 0.002; // 0.00142; // 0.1; // 0.00142; // 0.1;  
-	pCD->phenotype.mechanics.attachment_rate = 1;  
-	pCD->phenotype.mechanics.detachment_rate = 0.01; // 0.01
+	pCD->phenotype.mechanics.maximum_number_of_attachments() = 6; 
+	pCD->phenotype.mechanics.attachment_elastic_constant() = 0.002; // 0.00142; // 0.1; // 0.00142; // 0.1;  
+	pCD->phenotype.mechanics.attachment_rate() = 1;  
+	pCD->phenotype.mechanics.detachment_rate() = 0.01; // 0.01
 	pCD->functions.update_phenotype = cancer_phenotype_function; 
 	
 	pCD = find_cell_definition( "BM"); 
-	pCD->phenotype.mechanics.maximum_number_of_attachments = 6; 
-	pCD->phenotype.mechanics.attachment_elastic_constant = 1; // 0.0142; // 100; // 0.0142 ; // 1;  
-	pCD->phenotype.mechanics.attachment_rate = 1;  
-	pCD->phenotype.mechanics.detachment_rate = 0; 
+	pCD->phenotype.mechanics.maximum_number_of_attachments() = 6; 
+	pCD->phenotype.mechanics.attachment_elastic_constant() = 1; // 0.0142; // 100; // 0.0142 ; // 1;  
+	pCD->phenotype.mechanics.attachment_rate() = 1;  
+	pCD->phenotype.mechanics.detachment_rate() = 0; 
 */
 
 	Cell_Definition* pCD = find_cell_definition( "cancer"); 
-	pCD->phenotype.mechanics.maximum_number_of_attachments = 6; 
-	pCD->phenotype.mechanics.attachment_elastic_constant = 0.00142; // 0.00142; // 0.1 for confluent version; // 0.002
-	pCD->phenotype.mechanics.attachment_rate = 1;  
-	pCD->phenotype.mechanics.detachment_rate = 0.01; // 0.01
+	pCD->phenotype.mechanics.maximum_number_of_attachments() = 6; 
+	pCD->phenotype.mechanics.attachment_elastic_constant() = 0.00142; // 0.00142; // 0.1 for confluent version; // 0.002
+	pCD->phenotype.mechanics.attachment_rate() = 1;  
+	pCD->phenotype.mechanics.detachment_rate() = 0.01; // 0.01
 	pCD->functions.update_phenotype = cancer_phenotype_function; 
 	
 	pCD = find_cell_definition( "BM"); 
-	pCD->phenotype.mechanics.maximum_number_of_attachments = 6; 
-	pCD->phenotype.mechanics.attachment_elastic_constant = 0.05; // 0.0142; // 1;   
-	pCD->phenotype.mechanics.attachment_rate = 1;  
-	pCD->phenotype.mechanics.detachment_rate = 0; 
+	pCD->phenotype.mechanics.maximum_number_of_attachments() = 6; 
+	pCD->phenotype.mechanics.attachment_elastic_constant() = 0.05; // 0.0142; // 1;   
+	pCD->phenotype.mechanics.attachment_rate() = 1;  
+	pCD->phenotype.mechanics.detachment_rate() = 0; 
 	
 	/*
 	   This builds the map of cell definitions and summarizes the setup. 
@@ -229,7 +229,7 @@ void setup_tissue( void )
 	for( int n=0; n < (*all_cells).size() ; n++ )
 	{
 		Cell* pC = (*all_cells)[n]; 
-		if( fabs( pC->position[0]) > 450 )
+		if( fabs( pC->position()[0]) > 450 )
 		{ set_single_behavior( pC, "is movable" , 0); }
 
 	}
@@ -241,7 +241,7 @@ std::vector<std::string> my_coloring_function( Cell* pCell )
 { 
 	std::vector<std::string> out = { "black" , "black" , "black" , "black"};
 
-	int n_springs = pCell->state.spring_attachments.size(); 
+	int n_springs = pCell->get_spring_attachments_count(); 
 	if( pCell->type_name != "BM" )
 	{
 		if( n_springs == 0 )

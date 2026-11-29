@@ -17,7 +17,10 @@ target_sources(
           PhysiCell_rules.cpp
           PhysiCell_signal_behavior.cpp
           PhysiCell_standard_models.cpp
-          PhysiCell_utilities.cpp)
+          PhysiCell_utilities.cpp
+          ../core_interface/PhysiCell_core_implementation.cpp
+          PhysiCell_legacy_core_entity.cpp
+          PhysiCell_legacy_core_implementation.cpp)
 
 target_sources(
   PhysiCell-core-no-addon
@@ -29,7 +32,10 @@ target_sources(
           PhysiCell_rules.cpp
           PhysiCell_signal_behavior.cpp
           PhysiCell_standard_models.cpp
-          PhysiCell_utilities.cpp)
+          PhysiCell_utilities.cpp
+          ../core_interface/PhysiCell_core_implementation.cpp
+          PhysiCell_legacy_core_entity.cpp
+          PhysiCell_legacy_core_implementation.cpp)
 
 find_package(OpenMP REQUIRED)
 target_link_libraries(PhysiCell-core PUBLIC OpenMP::OpenMP_CXX)

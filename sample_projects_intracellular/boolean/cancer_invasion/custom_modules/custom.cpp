@@ -69,6 +69,7 @@
 #include <sstream>
 #include "./custom.h"
 #include "../BioFVM/BioFVM.h"  
+#include "../core_interface/PhysiCell_core_implementation.h"
 
 void create_cell_types( void )
 {
@@ -237,9 +238,9 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt )
 		contact_function(pCell, phenotype, pTest, pTest->phenotype, dt);
     }
 	
-	for( int j=0; j < pCell->state.spring_attachments.size(); j++ )
+	for( int j=0; j < pCell->get_spring_attachments_count(); j++ )
     {
-        Cell* pTest = pCell->state.spring_attachments[j]; 
+        Cell* pTest = pCell->get_spring_attachment(j); 
         contact_function(pCell, phenotype, pTest, pTest->phenotype, dt);
     }
 
@@ -252,7 +253,7 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt )
 	int ecm_index = BioFVM::microenvironment.find_density_index("ecm");
 	if ( ecm_index >= 0 ){
 		add_ecm_interaction( pCell, ecm_index, pCell->get_current_voxel_index() );
-		//add_TGFbeta_interaction(pCell, pCell->get_current_mechanics_voxel_index());
+		//add_TGFbeta_interaction(pCell, pCell->current_mechanics_voxel_index());
 		std::vector<int>::iterator neighbor_voxel_index;
 		std::vector<int>::iterator neighbor_voxel_index_end = 
 		microenvironment.mesh.moore_connected_voxel_indices[pCell->get_current_voxel_index()].end();
@@ -277,13 +278,13 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt )
 void contact_function( Cell* pMe, Phenotype& phenoMe , Cell* pOther, Phenotype& phenoOther , double dt )
 { 
 
-	std::vector<double> displacement = pOther->position;
-	displacement -= pMe->position;
+	std::vector<double> displacement = to_vector3(pOther->position());
+	displacement -= to_vector3(pMe->position());
 	double distance = norm( displacement ); 
 			
-	double max_distance = pMe->phenotype.geometry.radius + 
-				pOther->phenotype.geometry.radius; 
-	max_distance *=  pMe->phenotype.mechanics.relative_maximum_adhesion_distance;  //parameters.doubles("max_interaction_factor"); 
+	double max_distance = pMe->phenotype.geometry.radius() + 
+				pOther->phenotype.geometry.radius(); 
+	max_distance *=  pMe->phenotype.mechanics.relative_maximum_adhesion_distance();  //parameters.doubles("max_interaction_factor"); 
 
 			//std::cout << max_distance << " - " << distance << "\n";
 
@@ -291,11 +292,11 @@ void contact_function( Cell* pMe, Phenotype& phenoMe , Cell* pOther, Phenotype& 
 
 	if (interaction_distance > 0){
 
-		double perc_distance = distance / pMe->phenotype.geometry.radius ;
+		double perc_distance = distance / pMe->phenotype.geometry.radius();
 		pMe->custom_data["cell_contact"] += perc_distance;
 			}
 	else {
-		detach_cells_as_spring(pMe, pOther);
+		mechanics_environment_i()->detach_cells_as_spring(pMe, pOther);
 	}
 
 	return; 
@@ -314,19 +315,19 @@ void add_ecm_interaction(Cell* pC, int index_ecm, int index_voxel )
 {
 	// Check if there is ECM material in given voxel
 	//double dens2 = get_microenvironment()->density_vector(index_voxel)[index_ecm];
-	double dens = pC->get_microenvironment()->nearest_density_vector(index_voxel)[index_ecm];
-	double ecmrad = sqrt(3.0) * pC->get_microenvironment()->mesh.dx * 0.5;
+	double dens = pC->get_microenvironment_interface()->nearest_density_vector(index_voxel)[index_ecm];
+	double ecmrad = sqrt(3.0) * pC->get_microenvironment_interface()->get_mesh().dx * 0.5;
 	// if voxel is "full", density is 1
 	dens = std::min( dens, 1.0 ); 
 	if ( dens > EPSILON )
 	{
 		// Distance between agent center and ECM voxel center
-		pC->displacement = pC->position - microenvironment.mesh.voxels[index_voxel].center;
-		double distance = norm(pC->displacement);
+		std::vector<double> displacement = to_vector3(pC->position()) - microenvironment_i()->get_mesh().voxels[index_voxel].center;
+		double distance = norm(displacement);
 		// Make sure that the distance is not zero
 		distance = std::max(distance, EPSILON);
 		
-		double dd = pC->phenotype.geometry.radius + ecmrad;  
+		double dd = pC->phenotype.geometry.radius() + ecmrad;  
 		double dnuc = pC->phenotype.geometry.nuclear_radius + ecmrad;  
 
 		double tmp_r = 0;
@@ -352,7 +353,7 @@ void add_ecm_interaction(Cell* pC, int index_ecm, int index_voxel )
 		}
 
 		// Cell adherence to ECM through integrins
-		double max_interactive_distance = (PhysiCell::parameters.doubles("max_interaction_factor")*pC->phenotype.geometry.radius) + ecmrad;
+		double max_interactive_distance = (PhysiCell::parameters.doubles("max_interaction_factor")*pC->phenotype.geometry.radius()) + ecmrad;
 		if ( distance < max_interactive_distance ) 
 		{	
 			double temp_a = 1 - distance/max_interactive_distance; 
@@ -374,7 +375,7 @@ void add_ecm_interaction(Cell* pC, int index_ecm, int index_voxel )
 			return;
 		tmp_r/=distance;
 
-		axpy( &pC->velocity , tmp_r , pC->displacement ); 
+		axpy( pC->velocity() , tmp_r , displacement ); 
 	}
 
 }

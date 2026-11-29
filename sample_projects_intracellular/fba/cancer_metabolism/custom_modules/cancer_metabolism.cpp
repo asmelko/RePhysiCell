@@ -164,7 +164,7 @@ std::vector<std::vector<double>> create_cell_sphere_positions(double cell_radius
 
 void setup_tissue( void )
 {
-	double cell_radius = cell_defaults.phenotype.geometry.radius;
+	double cell_radius = cell_defaults.phenotype.geometry.radius();
 	double tumor_radius = parameters.doubles( "tumor_radius" ); // 250.0; 
 	std::vector<std::vector<double>> positions = create_cell_sphere_positions(cell_radius, tumor_radius);
 	std::cout << "creating " << positions.size() << " closely-packed tumor cells ... " << std::endl;
@@ -249,7 +249,7 @@ std::vector<std::string> my_coloring_function( Cell* pCell )
 	output[1] = "red";
 	output[2] = "red";
 
-	if( pCell->phenotype.death.dead == false && pCell->type == 1 )
+	if( pCell->phenotype.death.dead == false && pCell->type() == 1 )
 	{
 		 output[0] = "black";
 		 output[2] = "black";

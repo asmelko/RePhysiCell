@@ -66,6 +66,7 @@
 */
  
 #include "./PhysiCell_signal_behavior.h"
+#include "../BioFVM/BioFVM_vector.h"
 
 using namespace BioFVM; 
 
@@ -96,7 +97,7 @@ void setup_signal_behavior_dictionaries( void )
 	{ return; }
 	setup_done = true; 
 
-	int m = microenvironment.number_of_densities(); 
+	int m = microenvironment_i()->number_of_densities(); 
 	int n = cell_definition_indices_by_name.size(); 
 
 	signal_to_int.clear(); 
@@ -107,7 +108,7 @@ void setup_signal_behavior_dictionaries( void )
 	// substrate densities 
 	for( int i=0; i < m ; i++ )
 	{
-		std::string name = microenvironment.density_names[i]; 
+		std::string name = microenvironment_i()->get_density_names()[i]; 
 		signal_to_int[ name ] = i;
 		int_to_signal[i] = name; 
 	}
@@ -116,12 +117,12 @@ void setup_signal_behavior_dictionaries( void )
     int map_index = m; 
     for( int i=0; i < m ; i++ )
 	{
-		std::string name = "intracellular " + microenvironment.density_names[i]; 
+		std::string name = "intracellular " + microenvironment_i()->get_density_names()[i]; 
 		signal_to_int[ name ] = m+i;
 		int_to_signal[m+i] = name; 
 
 		// synonym 
-		name = "internalized " + microenvironment.density_names[i]; 
+		name = "internalized " + microenvironment_i()->get_density_names()[i]; 
 		signal_to_int[ name ] = m+i; 
 	}
 
@@ -129,16 +130,16 @@ void setup_signal_behavior_dictionaries( void )
     map_index = 2*m; 
 	for( int i=0; i < m ; i++ )
 	{
-		std::string name = microenvironment.density_names[i] + " gradient"; 
+		std::string name = microenvironment_i()->get_density_names()[i] + " gradient"; 
 		signal_to_int[ name ] = map_index;
 		int_to_signal[map_index] = name; 
 
         // synonym
-        name = "grad(" + microenvironment.density_names[i] +")"; 
+        name = "grad(" + microenvironment_i()->get_density_names()[i] +")"; 
 		signal_to_int[ name ] = map_index;
 
         // synonym 
-        name = "gradient of " + microenvironment.density_names[i]; 
+        name = "gradient of " + microenvironment_i()->get_density_names()[i]; 
 		signal_to_int[ name ] = map_index;
 
         map_index++; 
@@ -309,7 +310,7 @@ void setup_signal_behavior_dictionaries( void )
 	for( int i=0; i < m ; i++ )
 	{
 		map_index = i; 
-		name = microenvironment.density_names[i]; 
+		name = microenvironment_i()->get_density_names()[i]; 
 		map_name = name + " " + "secretion";
 
 		// secretion rate 
@@ -385,11 +386,11 @@ void setup_signal_behavior_dictionaries( void )
 	for( int i=0; i < m ; i++ )
 	{
 		map_index++; 
-		std::string name = "chemotactic response to " + microenvironment.density_names[i]; 
+		std::string name = "chemotactic response to " + microenvironment_i()->get_density_names()[i]; 
 		behavior_to_int[ name ] = map_index;
 		int_to_behavior[map_index] = name; 
 		// synonym 
-		name = "chemotactic sensitivity to " + microenvironment.density_names[i]; 
+		name = "chemotactic sensitivity to " + microenvironment_i()->get_density_names()[i]; 
 		behavior_to_int[ name ] = map_index;
 	}
 	
@@ -769,7 +770,7 @@ std::vector<int> find_behavior_indices( std::vector<std::string> behavior_names 
 // create a full signal vector 
 std::vector<double> get_signals( Cell* pCell )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	// construct signals 
@@ -777,27 +778,27 @@ std::vector<double> get_signals( Cell* pCell )
 
 	// substrate densities 
     // copy efficiently; 
-	static int start_substrate_ind = find_signal_index( microenvironment.density_names[0] ); 
-    std::copy( pCell->nearest_density_vector().begin() , 
-			   pCell->nearest_density_vector().end(), 
+	static int start_substrate_ind = find_signal_index( microenvironment_i()->get_density_names()[0] ); 
+    std::copy( pCell->nearest_density_vector() , 
+			   pCell->nearest_density_vector() + m, 
 			   signals.begin()+start_substrate_ind ); 
 
     // internalized substrates 
-	static int start_int_substrate_ind = find_signal_index( "intracellular " + microenvironment.density_names[0] ); 
-    std::copy( pCell->phenotype.molecular.internalized_total_substrates.begin() , 
-	           pCell->phenotype.molecular.internalized_total_substrates.end(), 
+	static int start_int_substrate_ind = find_signal_index( "intracellular " + microenvironment_i()->get_density_names()[0] ); 
+    std::copy( pCell->phenotype.molecular.internalized_total_substrates() , 
+	           pCell->phenotype.molecular.internalized_total_substrates() + m, 
 			   signals.begin()+start_int_substrate_ind);  
 	for( int i=0; i < m ; i++ )
 	{ signals[i+start_int_substrate_ind] /= pCell->phenotype.volume.total; }
 
     // substrate gradients 
-	static int start_substrate_grad_ind = find_signal_index( microenvironment.density_names[0] + " gradient"); 
+	static int start_substrate_grad_ind = find_signal_index( microenvironment_i()->get_density_names()[0] + " gradient"); 
 	for( int i=0; i < m ; i++ )
 	{ signals[start_substrate_grad_ind+i] = norm( pCell->nearest_gradient(i) ); }    
 
 	// mechanical pressure 
 	static int pressure_ind = find_signal_index( "pressure"); 
-	signals[pressure_ind] = pCell->state.simple_pressure;
+	signals[pressure_ind] = pCell->simple_pressure();
 
 	// cell volume 
 	static int volume_ind = find_signal_index( "volume"); 
@@ -811,9 +812,9 @@ std::vector<double> get_signals( Cell* pCell )
 	int other_dead_cells = 0; 
 	int live_cells = 0; 
 	static int contact_ind = find_signal_index( "contact with " + cell_definitions_by_type[0]->name ); 
-	for( int i=0; i < pCell->state.neighbors.size(); i++ )
+	for( int i=0; i < pCell->get_neighbors_count(); i++ )
 	{
-		Cell* pC = pCell->state.neighbors[i]; 
+		Cell* pC = pCell->get_neighbor(i); 
 		if( pC->phenotype.death.dead == true )
 		{
 			dead_cells++; 
@@ -827,7 +828,7 @@ std::vector<double> get_signals( Cell* pCell )
 		} 
 		else
 		{ live_cells++; } 
-		int nCT = cell_definition_indices_by_type[pC->type]; 
+		int nCT = cell_definition_indices_by_type[pC->type()]; 
 		signals[contact_ind+nCT] += 1; 
 	}
 	other_dead_cells = dead_cells - apop_cells - necro_cells; 
@@ -922,7 +923,7 @@ std::vector<double> get_signals( Cell* pCell )
 // create a signal vector of only the cell contacts 
 std::vector<double> get_cell_contact_signals( Cell* pCell )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	std::vector<double> output( n+2+3 , 0.0 ); 
@@ -933,9 +934,9 @@ std::vector<double> get_cell_contact_signals( Cell* pCell )
     int necro_cells = 0; 
     int other_dead_cells = 0; 
 
-	for( int i=0; i < pCell->state.neighbors.size(); i++ )
+	for( int i=0; i < pCell->get_neighbors_count(); i++ )
 	{
-		Cell* pC = pCell->state.neighbors[i]; 
+		Cell* pC = pCell->get_neighbor(i); 
 		if( pC->phenotype.death.dead == true )
 		{
 			dead_cells++; 
@@ -949,7 +950,7 @@ std::vector<double> get_cell_contact_signals( Cell* pCell )
 		} 
 		else
 		{ live_cells++; } 
-		int nCT = cell_definition_indices_by_type[pC->type]; 
+		int nCT = cell_definition_indices_by_type[pC->type()]; 
 		output[nCT] += 1; 
 	}
     other_dead_cells = dead_cells - apop_cells - necro_cells; 
@@ -972,7 +973,7 @@ std::vector<double> get_cell_contact_signals( Cell* pCell )
 
 std::vector<double> get_selected_signals( Cell* pCell , std::vector<int> indices )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 	
 
 	// contact signals start here 
@@ -1006,7 +1007,7 @@ std::vector<double> get_selected_signals( Cell* pCell , std::vector<std::string>
 
 double get_single_signal( Cell* pCell, int index )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	double out = 0.0; 
@@ -1017,7 +1018,7 @@ double get_single_signal( Cell* pCell, int index )
 	}
 
 	// first m entries: extracellular concentration 
-	static int start_substrate_ind = find_signal_index( microenvironment.density_names[0] ); 
+	static int start_substrate_ind = find_signal_index( microenvironment_i()->get_density_names()[0] ); 
 	if( start_substrate_ind <= index && index < start_substrate_ind + m )
 	{
 		out = pCell->nearest_density_vector()[index-start_substrate_ind];
@@ -1026,17 +1027,17 @@ double get_single_signal( Cell* pCell, int index )
 	}
 
 	// second m entries: intracellular concentration 
-	static int start_int_substrate_ind = find_signal_index( "intracellular " + microenvironment.density_names[0] ); 
+	static int start_int_substrate_ind = find_signal_index( "intracellular " + microenvironment_i()->get_density_names()[0] ); 
 	if( start_int_substrate_ind <= index && index < start_int_substrate_ind + m )
 	{
-		out = pCell->phenotype.molecular.internalized_total_substrates[index-start_int_substrate_ind]; 
+		out = pCell->phenotype.molecular.internalized_total_substrates()[index-start_int_substrate_ind]; 
 		out /= pCell->phenotype.volume.total;
 		out /= signal_scales[index]; 
 		return out; 
 	}
 
 	// next m entries: gradients 
-	static int start_substrate_grad_ind = find_signal_index( microenvironment.density_names[0] + " gradient"); 
+	static int start_substrate_grad_ind = find_signal_index( microenvironment_i()->get_density_names()[0] + " gradient"); 
 	if( start_substrate_grad_ind <= index && index < start_substrate_grad_ind + m )
 	{
 		out =  norm( pCell->nearest_gradient(index-start_substrate_grad_ind) ); 
@@ -1048,7 +1049,7 @@ double get_single_signal( Cell* pCell, int index )
 	static int pressure_ind = find_signal_index( "pressure" ); 
 	if( index == pressure_ind )
 	{
-		out = pCell->state.simple_pressure;
+		out = pCell->simple_pressure();
 		out /= signal_scales[index]; 
 		return out; 
 	}
@@ -1074,9 +1075,9 @@ double get_single_signal( Cell* pCell, int index )
 		int necro_cells = 0; 
 		int other_dead_cells = 0; 
 		int live_cells = 0; 
-		for( int i=0; i < pCell->state.neighbors.size(); i++ )
+		for( int i=0; i < pCell->get_neighbors_count(); i++ )
 		{
-			Cell* pC = pCell->state.neighbors[i]; 
+			Cell* pC = pCell->get_neighbor(i); 
 			if( pC->phenotype.death.dead == true )
 			{
 				dead_cells++;
@@ -1089,7 +1090,7 @@ double get_single_signal( Cell* pCell, int index )
 			} 
 			else
 			{ live_cells++; } 
-			int nCT = cell_definition_indices_by_type[pC->type]; 
+			int nCT = cell_definition_indices_by_type[pC->type()]; 
 			counts[nCT] += 1; 
 		}
 		other_dead_cells = dead_cells - apop_cells - necro_cells; 		
@@ -1279,34 +1280,34 @@ std::vector<double> create_empty_behavior_vector()
 
 void set_behaviors( Cell* pCell , std::vector<double> parameters )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	// substrate-related behaviors 
 	
 	// first m entries are secretion 
-	static int first_secretion_index = find_behavior_index( microenvironment.density_names[0] + " secretion" ); // 0; 
+	static int first_secretion_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion" ); // 0; 
 	std::copy(  parameters.begin()+first_secretion_index , 
 				parameters.begin()+first_secretion_index + m , 
-				pCell->phenotype.secretion.secretion_rates.begin() ); 
+				pCell->phenotype.secretion.secretion_rates() ); 
 
 	// next m entries are secretion targets
-	static int first_secretion_target_index = find_behavior_index( microenvironment.density_names[0] + " secretion target" ); // m; 
+	static int first_secretion_target_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion target" ); // m; 
 	std::copy(  parameters.begin()+first_secretion_target_index , 
 				parameters.begin()+first_secretion_target_index + m , 
-				pCell->phenotype.secretion.saturation_densities.begin() ); 
+				pCell->phenotype.secretion.saturation_densities() ); 
 
 	// next m entries are uptake rates
-	static int first_uptake_index = find_behavior_index( microenvironment.density_names[0] + " uptake" );  // 2*m; 
+	static int first_uptake_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " uptake" );  // 2*m; 
 	std::copy(  parameters.begin()+first_uptake_index , 
 				parameters.begin()+first_uptake_index + m , 
-				pCell->phenotype.secretion.uptake_rates.begin() ); 
+				pCell->phenotype.secretion.uptake_rates() ); 
 
 	// next m entries are net export rates 
-	static int first_export_index = find_behavior_index( microenvironment.density_names[0] + " export" ); //  3*m; 
+	static int first_export_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " export" ); //  3*m; 
 	std::copy(  parameters.begin()+first_export_index , 
 				parameters.begin()+first_export_index + m , 
-				pCell->phenotype.secretion.net_export_rates.begin() ); 
+				pCell->phenotype.secretion.net_export_rates() ); 
 
 	// cycle entry (exit from phase 0) and exit from up to 5 more phases 
 	static int first_cycle_index = find_behavior_index("exit from cycle phase 0" ); //  4*m; 
@@ -1333,51 +1334,51 @@ void set_behaviors( Cell* pCell , std::vector<double> parameters )
 
 	// migration speed
 	static int migration_speed_index = find_behavior_index("migration speed"); 
-	pCell->phenotype.motility.migration_speed = parameters[migration_speed_index]; 
+	pCell->phenotype.motility.migration_speed() = parameters[migration_speed_index]; 
 
 	// migration bias 
 	static int migration_bias_index = find_behavior_index("migration bias"); 
-	pCell->phenotype.motility.migration_bias = parameters[migration_bias_index]; 
+	pCell->phenotype.motility.migration_bias() = parameters[migration_bias_index]; 
 
 	// migration persistence time
 	static int migration_pt_index = find_behavior_index("migration persistence time"); 
-	pCell->phenotype.motility.persistence_time = parameters[migration_pt_index]; 
+	pCell->phenotype.motility.persistence_time() = parameters[migration_pt_index]; 
 
 	// chemotactic sensitivities 
-	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment.density_names[0] ); 
+	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment_i()->get_density_names()[0] ); 
 	std::copy(  parameters.begin()+first_chemotaxis_index , 
 				parameters.begin()+first_chemotaxis_index + m , 
-				pCell->phenotype.motility.chemotactic_sensitivities.begin() ); 	
+				pCell->phenotype.motility.chemotactic_sensitivities() ); 	
 
 	// cell-cell adhesion 
 	static int cca_index = find_behavior_index("cell-cell adhesion"); 
-	pCell->phenotype.mechanics.cell_cell_adhesion_strength = parameters[cca_index]; 
+	pCell->phenotype.mechanics.cell_cell_adhesion_strength() = parameters[cca_index]; 
 
 	// cell-cell "springs"
 	static int cca_spring_index = find_behavior_index("cell-cell adhesion elastic constant"); 
-	pCell->phenotype.mechanics.attachment_elastic_constant = parameters[cca_spring_index]; 
+	pCell->phenotype.mechanics.attachment_elastic_constant() = parameters[cca_spring_index]; 
 
     // cell adhesion affinities 
 	static int first_affinity_index = find_behavior_index( "adhesive affinity to " + cell_definitions_by_type[0]->name ); 
 	std::copy(  parameters.begin()+first_affinity_index , 
 				parameters.begin()+first_affinity_index + n , 
-				pCell->phenotype.mechanics.cell_adhesion_affinities.begin() ); 	
+				pCell->phenotype.mechanics.cell_adhesion_affinities() ); 	
 
 	// max relative maximum adhesion distance 
 	static int max_adhesion_distance_index = find_behavior_index("relative maximum adhesion distance"); 
-	pCell->phenotype.mechanics.relative_maximum_adhesion_distance = parameters[max_adhesion_distance_index]; 
+	pCell->phenotype.mechanics.relative_maximum_adhesion_distance() = parameters[max_adhesion_distance_index]; 
 
 	// cell-cell repulsion 
 	static int ccr_index = find_behavior_index("cell-cell repulsion"); 
-	pCell->phenotype.mechanics.cell_cell_repulsion_strength = parameters[ccr_index]; 
+	pCell->phenotype.mechanics.cell_cell_repulsion_strength() = parameters[ccr_index]; 
 
 	// cell-BM adhesion 
 	static int cba_index = find_behavior_index("cell-BM adhesion"); 
-	pCell->phenotype.mechanics.cell_BM_adhesion_strength = parameters[cba_index]; 
+	pCell->phenotype.mechanics.cell_BM_adhesion_strength() = parameters[cba_index]; 
 	
 	// cell-BM repulsion 
 	static int cbr_index = find_behavior_index("cell-BM repulsion"); 
-	pCell->phenotype.mechanics.cell_BM_repulsion_strength = parameters[cbr_index]; 
+	pCell->phenotype.mechanics.cell_BM_repulsion_strength() = parameters[cbr_index]; 
 
 	// apoptotic cell phagocytosis
 	static int apop_phag_index = find_behavior_index("phagocytose apoptotic cell"); 
@@ -1432,9 +1433,9 @@ void set_behaviors( Cell* pCell , std::vector<double> parameters )
 	// set cell to movable / not movable 
 	static int movable_ind = find_behavior_index( "is_movable"); 
 	if( parameters[movable_ind] > 0.5 )
-	{ pCell->is_movable = true; }
+	{ pCell->is_movable() = true; }
 	else
-	{ pCell->is_movable = false; }
+	{ pCell->is_movable() = false; }
 
 	// vector of immunogenicity signals 
 	static int start_immunogenicity_ind = find_behavior_index( "immunogenicity to " + cell_definitions_by_type[0]->name ); 
@@ -1444,15 +1445,15 @@ void set_behaviors( Cell* pCell , std::vector<double> parameters )
 
 	// set cell attachment rate  
 	static int attachment_rate_ind = find_behavior_index( "cell attachment rate"); 
-	pCell->phenotype.mechanics.attachment_rate = parameters[attachment_rate_ind];
+	pCell->phenotype.mechanics.attachment_rate() = parameters[attachment_rate_ind];
 
 	// set cell detachment rate  
 	static int detachment_rate_ind = find_behavior_index( "cell detachment rate"); 
-	pCell->phenotype.mechanics.detachment_rate = parameters[detachment_rate_ind];
+	pCell->phenotype.mechanics.detachment_rate() = parameters[detachment_rate_ind];
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
-	pCell->phenotype.mechanics.maximum_number_of_attachments = (int) parameters[max_attachments_ind];
+	pCell->phenotype.mechanics.maximum_number_of_attachments() = (int) parameters[max_attachments_ind];
 
 	// cell damage rate (for effector attack)
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 
@@ -1475,7 +1476,7 @@ void set_behaviors( Cell* pCell , std::vector<double> parameters )
 
 void set_single_behavior( Cell* pCell, int index , double parameter )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	if( index < 0 )
@@ -1488,24 +1489,24 @@ void set_single_behavior( Cell* pCell, int index , double parameter )
 	// substrate-related behaviors 
 	
 	// first m entries are secretion 
-	static int first_secretion_index = find_behavior_index( microenvironment.density_names[0] + " secretion" ); // 0; 
+	static int first_secretion_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion" ); // 0; 
 	if( index >= first_secretion_index && index < first_secretion_index + m )
-	{ pCell->phenotype.secretion.secretion_rates[index-first_secretion_index] = parameter; return; }
+	{ pCell->phenotype.secretion.secretion_rates()[index-first_secretion_index] = parameter; return; }
 
 	// next m entries are secretion targets
-	static int first_secretion_target_index = find_behavior_index( microenvironment.density_names[0] + " secretion target" ); // m; 
+	static int first_secretion_target_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion target" ); // m; 
 	if( index >= first_secretion_target_index && index < first_secretion_target_index + m )
-	{ pCell->phenotype.secretion.saturation_densities[index-first_secretion_target_index] = parameter; return; }
+	{ pCell->phenotype.secretion.saturation_densities()[index-first_secretion_target_index] = parameter; return; }
 
 	// next m entries are uptake rates
-	static int first_uptake_index = find_behavior_index( microenvironment.density_names[0] + " uptake" );  // 2*m; 
+	static int first_uptake_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " uptake" );  // 2*m; 
 	if( index >= first_uptake_index && index < first_uptake_index + m )
-	{ pCell->phenotype.secretion.uptake_rates[index-first_uptake_index] = parameter; return; }
+	{ pCell->phenotype.secretion.uptake_rates()[index-first_uptake_index] = parameter; return; }
 
 	// next m entries are net export rates 
-	static int first_export_index = find_behavior_index( microenvironment.density_names[0] + " export" ); //  3*m; 
+	static int first_export_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " export" ); //  3*m; 
 	if( index >= first_export_index && index < first_export_index + m )
-	{ pCell->phenotype.secretion.net_export_rates[index-first_export_index] = parameter; return; }
+	{ pCell->phenotype.secretion.net_export_rates()[index-first_export_index] = parameter; return; }
 
 	// cycle entry (exit from phase 0) and exit from up to 5 more phases 
 	static int first_cycle_index = find_behavior_index("exit from cycle phase 0" ); //  4*m; 
@@ -1536,57 +1537,57 @@ void set_single_behavior( Cell* pCell, int index , double parameter )
 	// migration speed
 	static int migration_speed_index = find_behavior_index( "migration speed"); 
 	if( index == migration_speed_index )
-	{ pCell->phenotype.motility.migration_speed = parameter; return; } 
+	{ pCell->phenotype.motility.migration_speed() = parameter; return; } 
 
 	// migration bias 
 	static int migration_bias_index = find_behavior_index( "migration bias"); 
 	if( index == migration_bias_index )
-	{ pCell->phenotype.motility.migration_bias = parameter; return; } 
+	{ pCell->phenotype.motility.migration_bias() = parameter; return; } 
 
 	// migration persistence time
 	static int persistence_time_index = find_behavior_index( "migration persistence time"); 
 	if( index == persistence_time_index )
-	{ pCell->phenotype.motility.persistence_time = parameter; return; } 
+	{ pCell->phenotype.motility.persistence_time() = parameter; return; } 
 
 	// chemotactic sensitivities 
-	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment.density_names[0] ); 
+	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment_i()->get_density_names()[0] ); 
 	if( index >= first_chemotaxis_index && index < first_chemotaxis_index + m )
-	{ pCell->phenotype.motility.chemotactic_sensitivities[index-first_chemotaxis_index] = parameter; return; } 
+	{ pCell->phenotype.motility.chemotactic_sensitivities()[index-first_chemotaxis_index] = parameter; return; } 
 
 	// cell-cell adhesion 
 	static int cca_index = find_behavior_index( "cell-cell adhesion"); 
 	if( index == cca_index )
-	{ pCell->phenotype.mechanics.cell_cell_adhesion_strength = parameter; return; } 
+	{ pCell->phenotype.mechanics.cell_cell_adhesion_strength() = parameter; return; } 
 
 	// cell-cell "springs"
 	static int elastic_index = find_behavior_index( "cell-cell adhesion elastic constant"); 
 	if( index == elastic_index )
-	{ pCell->phenotype.mechanics.attachment_elastic_constant = parameter; return; } 
+	{ pCell->phenotype.mechanics.attachment_elastic_constant() = parameter; return; } 
 
     // cell adhesion affinities 
 	static int first_affinity_index = find_behavior_index( "adhesive affinity to " + cell_definitions_by_type[0]->name ); 
 	if( index >= first_affinity_index && index < first_affinity_index + n )
-	{ pCell->phenotype.mechanics.cell_adhesion_affinities[index-first_affinity_index] = parameter; return; } 
+	{ pCell->phenotype.mechanics.cell_adhesion_affinities()[index-first_affinity_index] = parameter; return; } 
  
 	// max relative maximum adhesion distance 
 	static int max_adh_distance_index = find_behavior_index( "relative maximum adhesion distance" ); 
 	if( index == max_adh_distance_index )
-	{ pCell->phenotype.mechanics.relative_maximum_adhesion_distance = parameter; return; } 
+	{ pCell->phenotype.mechanics.relative_maximum_adhesion_distance() = parameter; return; } 
 
 	// cell-cell repulsion 
 	static int ccr_index = find_behavior_index( "cell-cell repulsion" ); 
 	if( index == ccr_index )
-	{ pCell->phenotype.mechanics.cell_cell_repulsion_strength = parameter; return; } 
+	{ pCell->phenotype.mechanics.cell_cell_repulsion_strength() = parameter; return; } 
 
 	// cell-BM adhesion 
 	static int cba_index = find_behavior_index( "cell-BM adhesion" ); 
 	if( index == cba_index )
-	{ pCell->phenotype.mechanics.cell_BM_adhesion_strength = parameter; return; } 
+	{ pCell->phenotype.mechanics.cell_BM_adhesion_strength() = parameter; return; } 
 	
 	// cell-BM repulsion 
 	static int cbr_index = find_behavior_index( "cell-BM repulsion" ); 
 	if( index == cbr_index )
-	{ pCell->phenotype.mechanics.cell_BM_repulsion_strength = parameter; return; } 
+	{ pCell->phenotype.mechanics.cell_BM_repulsion_strength() = parameter; return; } 
 
 	// apoptotic cell phagocytosis
 	static int apop_phago_index = find_behavior_index( "phagocytose apoptotic cell" ); 
@@ -1639,9 +1640,9 @@ void set_single_behavior( Cell* pCell, int index , double parameter )
 	if( index == movable_ind )
 	{
 		if( parameter > 0.5 )
-		{ pCell->is_movable = true; }
+		{ pCell->is_movable() = true; }
 		else
-		{ pCell->is_movable = false; }
+		{ pCell->is_movable() = false; }
 	}
 
     // immunogenicity to each cell type 
@@ -1653,17 +1654,17 @@ void set_single_behavior( Cell* pCell, int index , double parameter )
 	// set cell attachment rate  
 	static int attachment_rate_ind = find_behavior_index( "cell attachment rate"); 
 	if( index == attachment_rate_ind )
-	{ pCell->phenotype.mechanics.attachment_rate = parameter; }
+	{ pCell->phenotype.mechanics.attachment_rate() = parameter; }
 
 	// set cell detachment rate  
 	static int detachment_rate_ind = find_behavior_index( "cell detachment rate"); 
 	if( index == detachment_rate_ind )
-	{ pCell->phenotype.mechanics.detachment_rate = parameter; }
+	{ pCell->phenotype.mechanics.detachment_rate() = parameter; }
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
 	if( index == max_attachments_ind )
-	{ pCell->phenotype.mechanics.maximum_number_of_attachments = (int) parameter; }
+	{ pCell->phenotype.mechanics.maximum_number_of_attachments() = (int) parameter; }
 
 	// cell damage rate (for effector attack)
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 
@@ -1696,7 +1697,7 @@ void set_single_behavior( Cell* pCell, std::string name , double parameter )
 
 std::vector<double> get_behaviors( Cell* pCell )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	std::vector<double> parameters( int_to_behavior.size() , 0.0 ); 
@@ -1704,27 +1705,27 @@ std::vector<double> get_behaviors( Cell* pCell )
 	// substrate-related behaviors 
 	
 	// first m entries are secretion 
-	static int first_secretion_index = find_behavior_index( microenvironment.density_names[0] + " secretion" ); // 0; 
-	std::copy(  pCell->phenotype.secretion.secretion_rates.begin(), 
-				pCell->phenotype.secretion.secretion_rates.end(), 
+	static int first_secretion_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion" ); // 0; 
+	std::copy(  pCell->phenotype.secretion.secretion_rates(), 
+				pCell->phenotype.secretion.secretion_rates() + m, 
 				parameters.begin()+first_secretion_index ); 
 
 	// next m entries are secretion targets
-	static int first_secretion_target_index = find_behavior_index( microenvironment.density_names[0] + " secretion target" ); // m; 
-	std::copy(  pCell->phenotype.secretion.saturation_densities.begin(), 
-				pCell->phenotype.secretion.saturation_densities.end(), 
+	static int first_secretion_target_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion target" ); // m; 
+	std::copy(  pCell->phenotype.secretion.saturation_densities(), 
+				pCell->phenotype.secretion.saturation_densities() + m, 
 				parameters.begin()+first_secretion_target_index ); 
 
 	// next m entries are uptake rates
-	static int first_uptake_index = find_behavior_index( microenvironment.density_names[0] + " uptake" );  // 2*m; 
-	std::copy(  pCell->phenotype.secretion.uptake_rates.begin(), 
-				pCell->phenotype.secretion.uptake_rates.end(), 
+	static int first_uptake_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " uptake" );  // 2*m; 
+	std::copy(  pCell->phenotype.secretion.uptake_rates(), 
+				pCell->phenotype.secretion.uptake_rates() + m, 
 				parameters.begin()+first_uptake_index ); 
 
 	// next m entries are net export rates 
-	static int first_export_index = find_behavior_index( microenvironment.density_names[0] + " export" ); //  3*m; 
-	std::copy(  pCell->phenotype.secretion.net_export_rates.begin(), 
-				pCell->phenotype.secretion.net_export_rates.end(), 
+	static int first_export_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " export" ); //  3*m; 
+	std::copy(  pCell->phenotype.secretion.net_export_rates(), 
+				pCell->phenotype.secretion.net_export_rates() + m, 
 				parameters.begin()+first_export_index ); 
 
 	// cycle entry (exit from phase 0) and exit from up to 5 more phases 
@@ -1752,52 +1753,52 @@ std::vector<double> get_behaviors( Cell* pCell )
 
 	// migration speed
 	static int migration_speed_index = find_behavior_index("migration speed"); 
-	parameters[migration_speed_index] = pCell->phenotype.motility.migration_speed; 
+	parameters[migration_speed_index] = pCell->phenotype.motility.migration_speed(); 
 
 	// migration bias 
 	static int migration_bias_index = find_behavior_index("migration bias"); 
-	parameters[migration_bias_index] = pCell->phenotype.motility.migration_bias; 
+	parameters[migration_bias_index] = pCell->phenotype.motility.migration_bias(); 
 
 	// migration persistence time
 	static int migration_pt_index = find_behavior_index("migration persistence time"); 
-	parameters[migration_pt_index] = pCell->phenotype.motility.persistence_time; 
+	parameters[migration_pt_index] = pCell->phenotype.motility.persistence_time(); 
 
 	// chemotactic sensitivities 
-	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment.density_names[0] ); 
-	std::copy(  pCell->phenotype.motility.chemotactic_sensitivities.begin() ,
-				pCell->phenotype.motility.chemotactic_sensitivities.end() ,
+	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment_i()->get_density_names()[0] ); 
+	std::copy(  pCell->phenotype.motility.chemotactic_sensitivities() ,
+				pCell->phenotype.motility.chemotactic_sensitivities() + m ,
 			 	parameters.begin()+first_chemotaxis_index ); 
 
 	// cell-cell adhesion 
 	static int cca_index = find_behavior_index("cell-cell adhesion"); 
-	parameters[cca_index] = pCell->phenotype.mechanics.cell_cell_adhesion_strength; 
+	parameters[cca_index] = pCell->phenotype.mechanics.cell_cell_adhesion_strength(); 
 
 	// cell-cell "springs"
 	static int cca_spring_index = find_behavior_index("cell-cell adhesion elastic constant"); 
-	parameters[cca_spring_index] = pCell->phenotype.mechanics.attachment_elastic_constant; 
+	parameters[cca_spring_index] = pCell->phenotype.mechanics.attachment_elastic_constant(); 
 
     // cell adhesion affinities 
 	static std::string search_for1 = "adhesive affinity to " + cell_definitions_by_type[0]->name ; 
 	static int first_affinity_index = find_behavior_index( search_for1 ); 
-	std::copy(  pCell->phenotype.mechanics.cell_adhesion_affinities.begin(), 
-				pCell->phenotype.mechanics.cell_adhesion_affinities.end() ,
+	std::copy(  pCell->phenotype.mechanics.cell_adhesion_affinities(), 
+				pCell->phenotype.mechanics.cell_adhesion_affinities() + m ,
 				parameters.begin()+first_affinity_index ); 
 
 	// max relative maximum adhesion distance 
 	static int max_adhesion_distance_index = find_behavior_index("relative maximum adhesion distance"); 
-	parameters[max_adhesion_distance_index] = pCell->phenotype.mechanics.relative_maximum_adhesion_distance; 
+	parameters[max_adhesion_distance_index] = pCell->phenotype.mechanics.relative_maximum_adhesion_distance(); 
 
 	// cell-cell repulsion 
 	static int ccr_index = find_behavior_index("cell-cell repulsion"); 
-	parameters[ccr_index] = pCell->phenotype.mechanics.cell_cell_repulsion_strength; 
+	parameters[ccr_index] = pCell->phenotype.mechanics.cell_cell_repulsion_strength(); 
 
 	// cell-BM adhesion 
 	static int cba_index = find_behavior_index("cell-BM adhesion"); 
-	parameters[cba_index] = pCell->phenotype.mechanics.cell_BM_adhesion_strength; 
+	parameters[cba_index] = pCell->phenotype.mechanics.cell_BM_adhesion_strength(); 
 	
 	// cell-BM repulsion 
 	static int cbr_index = find_behavior_index("cell-BM repulsion"); 
-	parameters[cbr_index] = pCell->phenotype.mechanics.cell_BM_repulsion_strength; 
+	parameters[cbr_index] = pCell->phenotype.mechanics.cell_BM_repulsion_strength(); 
 
 	// apoptotic cell phagocytosis
 	static int apop_phag_index = find_behavior_index("phagocytose apoptotic cell"); 
@@ -1852,7 +1853,7 @@ std::vector<double> get_behaviors( Cell* pCell )
 
 	// is the cell movable / not movable 
 	static int movable_ind = find_behavior_index( "is_movable"); 
-	if( pCell->is_movable == true )
+	if( pCell->is_movable() == true )
 	{ parameters[movable_ind] = 1; }
 	else
 	{ parameters[movable_ind] = 0; }
@@ -1865,15 +1866,15 @@ std::vector<double> get_behaviors( Cell* pCell )
 
 	// get cell attachment rate  
 	static int attachment_rate_ind = find_behavior_index( "cell attachment rate"); 
-	parameters[attachment_rate_ind] = pCell->phenotype.mechanics.attachment_rate; 
+	parameters[attachment_rate_ind] = pCell->phenotype.mechanics.attachment_rate(); 
 
 	// get cell detachment rate  
 	static int detachment_rate_ind = find_behavior_index( "cell detachment rate"); 
-	parameters[detachment_rate_ind] = pCell->phenotype.mechanics.detachment_rate; 
+	parameters[detachment_rate_ind] = pCell->phenotype.mechanics.detachment_rate(); 
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
-	parameters[max_attachments_ind] = pCell->phenotype.mechanics.maximum_number_of_attachments; 
+	parameters[max_attachments_ind] = pCell->phenotype.mechanics.maximum_number_of_attachments(); 
 
 	// attack get damage rate 
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 
@@ -1896,7 +1897,7 @@ std::vector<double> get_behaviors( Cell* pCell )
 
 double get_single_behavior( Cell* pCell , int index )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	if( index < 0 )
@@ -1909,24 +1910,24 @@ double get_single_behavior( Cell* pCell , int index )
 	// substrate-related behaviors 
 
 	// first m entries are secretion 
-	static int first_secretion_index = find_behavior_index( microenvironment.density_names[0] + " secretion" ); // 0; 
+	static int first_secretion_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion" ); // 0; 
 	if( index >= first_secretion_index && index < first_secretion_index + m )
-	{ return pCell->phenotype.secretion.secretion_rates[index-first_secretion_index]; }
+	{ return pCell->phenotype.secretion.secretion_rates()[index-first_secretion_index]; }
 
 	// next m entries are secretion targets
-	static int first_secretion_target_index = find_behavior_index( microenvironment.density_names[0] + " secretion target" ); // m; 
+	static int first_secretion_target_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion target" ); // m; 
 	if( index >= first_secretion_target_index && index < first_secretion_target_index + m )
-	{ return pCell->phenotype.secretion.saturation_densities[index-first_secretion_target_index]; }
+	{ return pCell->phenotype.secretion.saturation_densities()[index-first_secretion_target_index]; }
 
 	// next m entries are uptake rates
-	static int first_uptake_index = find_behavior_index( microenvironment.density_names[0] + " uptake" );  // 2*m; 
+	static int first_uptake_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " uptake" );  // 2*m; 
 	if( index >= first_uptake_index && index < first_uptake_index + m )
-	{ return pCell->phenotype.secretion.uptake_rates[index-first_uptake_index]; }
+	{ return pCell->phenotype.secretion.uptake_rates()[index-first_uptake_index]; }
 
 	// next m entries are net export rates 
-	static int first_export_index = find_behavior_index( microenvironment.density_names[0] + " export" ); //  3*m; 
+	static int first_export_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " export" ); //  3*m; 
 	if( index >= first_export_index && index < first_export_index + m )
-	{ return pCell->phenotype.secretion.net_export_rates[index-first_export_index]; }
+	{ return pCell->phenotype.secretion.net_export_rates()[index-first_export_index]; }
 
 	// cycle entry (exit from phase 0) and exit from up to 5 more phases 
 	static int first_cycle_index = find_behavior_index("exit from cycle phase 0" ); //  4*m; 
@@ -1962,57 +1963,57 @@ double get_single_behavior( Cell* pCell , int index )
 	// migration speed
 	static int migr_spd_index = find_behavior_index( "migration speed"); 
 	if( index == migr_spd_index )
-	{ return pCell->phenotype.motility.migration_speed; }
+	{ return pCell->phenotype.motility.migration_speed(); }
 
 	// migration bias 
 	static int migr_bias_index = find_behavior_index( "migration bias"); 
 	if( index == migr_bias_index )
-	{ return pCell->phenotype.motility.migration_bias; }
+	{ return pCell->phenotype.motility.migration_bias(); }
 
 	// migration persistence time
 	static int migr_pt_index = find_behavior_index( "migration persistence time"); 
 	if( index == migr_pt_index )
-	{ return pCell->phenotype.motility.persistence_time; }
+	{ return pCell->phenotype.motility.persistence_time(); }
 
 	// chemotactic sensitivities 
-	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment.density_names[0] ); 
+	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment_i()->get_density_names()[0] ); 
 	if( index >= first_chemotaxis_index && index < first_chemotaxis_index + m )
-	{ return pCell->phenotype.motility.chemotactic_sensitivities[index-first_chemotaxis_index]; }
+	{ return pCell->phenotype.motility.chemotactic_sensitivities()[index-first_chemotaxis_index]; }
 
 	// cell-cell adhesion 
 	static int cca_index = find_behavior_index( "cell-cell adhesion" ); 
 	if( index == cca_index )
-	{ return pCell->phenotype.mechanics.cell_cell_adhesion_strength; }
+	{ return pCell->phenotype.mechanics.cell_cell_adhesion_strength(); }
 
 	// cell-cell "springs"
 	static int cca_spring_index = find_behavior_index( "cell-cell adhesion elastic constant" );  
 	if( index == cca_spring_index )
-	{ return pCell->phenotype.mechanics.attachment_elastic_constant; }
+	{ return pCell->phenotype.mechanics.attachment_elastic_constant(); }
 
     // cell adhesion affinities 
 	static int first_affinity_index = find_behavior_index("adhesive affinity to " + cell_definitions_by_type[0]->name ); 
 	if( index >= first_affinity_index && index < first_affinity_index + n )
-	{ return pCell->phenotype.mechanics.cell_adhesion_affinities[index-first_affinity_index]; }
+	{ return pCell->phenotype.mechanics.cell_adhesion_affinities()[index-first_affinity_index]; }
 
 	// max relative maximum adhesion distance 
 	static int max_adh_index = find_behavior_index("relative maximum adhesion distance" ); 
 	if( index == max_adh_index )
-	{ return pCell->phenotype.mechanics.relative_maximum_adhesion_distance; }
+	{ return pCell->phenotype.mechanics.relative_maximum_adhesion_distance(); }
 
 	// cell-cell repulsion 
 	static int ccr_index = find_behavior_index("cell-cell repulsion" ); 
 	if( index == ccr_index )
-	{ return pCell->phenotype.mechanics.cell_cell_repulsion_strength; }
+	{ return pCell->phenotype.mechanics.cell_cell_repulsion_strength(); }
 
 	// cell-BM adhesion 
 	static int cba_index = find_behavior_index("cell-BM adhesion" ); 
 	if( index == cba_index )
-	{ return pCell->phenotype.mechanics.cell_BM_adhesion_strength; }
+	{ return pCell->phenotype.mechanics.cell_BM_adhesion_strength(); }
 	
 	// cell-BM repulsion 
 	static int cbr_index = find_behavior_index("cell-BM repulsion" ); 
 	if( index == cbr_index )
-	{ return pCell->phenotype.mechanics.cell_BM_repulsion_strength; }
+	{ return pCell->phenotype.mechanics.cell_BM_repulsion_strength(); }
 
 	// apoptotic cell phagocytosis
 	static int apop_phag_index = find_behavior_index("phagocytose apoptotic cell" ); 
@@ -2064,7 +2065,7 @@ double get_single_behavior( Cell* pCell , int index )
 	static int movable_ind = find_behavior_index( "is_movable"); 
 	if( index == movable_ind )
 	{
-		if( pCell->is_movable == true )
+		if( pCell->is_movable() == true )
 		{ return 1.0; }
 		else
 		{ return 0.0; }
@@ -2080,17 +2081,17 @@ double get_single_behavior( Cell* pCell , int index )
 	// set cell attachment rate  
 	static int attachment_rate_ind = find_behavior_index( "cell attachment rate"); 
 	if( index == attachment_rate_ind )
-	return pCell->phenotype.mechanics.attachment_rate; 
+	return pCell->phenotype.mechanics.attachment_rate(); 
 	
 	// set cell detachment rate  
 	static int detachment_rate_ind = find_behavior_index( "cell detachment rate"); 
 	if( index == detachment_rate_ind )
-	{ return pCell->phenotype.mechanics.detachment_rate; }
+	{ return pCell->phenotype.mechanics.detachment_rate(); }
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
 	if( index == max_attachments_ind )
-	{ return pCell->phenotype.mechanics.maximum_number_of_attachments; }
+	{ return pCell->phenotype.mechanics.maximum_number_of_attachments(); }
 
 	// get attack damage rate 
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 
@@ -2152,7 +2153,7 @@ std::vector<double> get_base_behaviors( Cell* pCell )
 {
 	Cell_Definition* pCD = find_cell_definition( pCell->type_name ); 
 
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	std::vector<double> parameters( int_to_behavior.size() , 0.0 ); 
@@ -2160,27 +2161,27 @@ std::vector<double> get_base_behaviors( Cell* pCell )
 	// substrate-related behaviors 
 	
 	// first m entries are secretion 
-	static int first_secretion_index = find_behavior_index( microenvironment.density_names[0] + " secretion" ); // 0; 
-	std::copy(  pCD->phenotype.secretion.secretion_rates.begin(), 
-				pCD->phenotype.secretion.secretion_rates.end(), 
+	static int first_secretion_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion" ); // 0; 
+	std::copy(  pCD->phenotype.secretion.secretion_rates(), 
+				pCD->phenotype.secretion.secretion_rates() + m, 
 				parameters.begin()+first_secretion_index ); 
 
 	// next m entries are secretion targets
-	static int first_secretion_target_index = find_behavior_index( microenvironment.density_names[0] + " secretion target" ); // m; 
-	std::copy(  pCD->phenotype.secretion.saturation_densities.begin(), 
-				pCD->phenotype.secretion.saturation_densities.end(), 
+	static int first_secretion_target_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion target" ); // m; 
+	std::copy(  pCD->phenotype.secretion.saturation_densities(), 
+				pCD->phenotype.secretion.saturation_densities() + m, 
 				parameters.begin()+first_secretion_target_index ); 
 
 	// next m entries are uptake rates
-	static int first_uptake_index = find_behavior_index( microenvironment.density_names[0] + " uptake" );  // 2*m; 
-	std::copy(  pCD->phenotype.secretion.uptake_rates.begin(), 
-				pCD->phenotype.secretion.uptake_rates.end(), 
+	static int first_uptake_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " uptake" );  // 2*m; 
+	std::copy(  pCD->phenotype.secretion.uptake_rates(), 
+				pCD->phenotype.secretion.uptake_rates() + m, 
 				parameters.begin()+first_uptake_index ); 
 
 	// next m entries are net export rates 
-	static int first_export_index = find_behavior_index( microenvironment.density_names[0] + " export" ); //  3*m; 
-	std::copy(  pCD->phenotype.secretion.net_export_rates.begin(), 
-				pCD->phenotype.secretion.net_export_rates.end(), 
+	static int first_export_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " export" ); //  3*m; 
+	std::copy(  pCD->phenotype.secretion.net_export_rates(), 
+				pCD->phenotype.secretion.net_export_rates() + m, 
 				parameters.begin()+first_export_index ); 
 
 	// cycle entry (exit from phase 0) and exit from up to 5 more phases 
@@ -2208,52 +2209,52 @@ std::vector<double> get_base_behaviors( Cell* pCell )
 
 	// migration speed
 	static int migration_speed_index = find_behavior_index("migration speed"); 
-	parameters[migration_speed_index] = pCD->phenotype.motility.migration_speed; 
+	parameters[migration_speed_index] = pCD->phenotype.motility.migration_speed(); 
 
 	// migration bias 
 	static int migration_bias_index = find_behavior_index("migration bias"); 
-	parameters[migration_bias_index] = pCD->phenotype.motility.migration_bias; 
+	parameters[migration_bias_index] = pCD->phenotype.motility.migration_bias(); 
 
 	// migration persistence time
 	static int migration_pt_index = find_behavior_index("migration persistence time"); 
-	parameters[migration_pt_index] = pCD->phenotype.motility.persistence_time; 
+	parameters[migration_pt_index] = pCD->phenotype.motility.persistence_time(); 
 
 	// chemotactic sensitivities 
-	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment.density_names[0] ); 
-	std::copy(  pCD->phenotype.motility.chemotactic_sensitivities.begin() ,
-				pCD->phenotype.motility.chemotactic_sensitivities.end() ,
+	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment_i()->get_density_names()[0] ); 
+	std::copy(  pCD->phenotype.motility.chemotactic_sensitivities() ,
+				pCD->phenotype.motility.chemotactic_sensitivities() + m ,
 			 	parameters.begin()+first_chemotaxis_index ); 
 
 	// cell-cell adhesion 
 	static int cca_index = find_behavior_index("cell-cell adhesion"); 
-	parameters[cca_index] = pCD->phenotype.mechanics.cell_cell_adhesion_strength; 
+	parameters[cca_index] = pCD->phenotype.mechanics.cell_cell_adhesion_strength(); 
 
 	// cell-cell "springs"
 	static int cca_spring_index = find_behavior_index("cell-cell adhesion elastic constant"); 
-	parameters[cca_spring_index] = pCD->phenotype.mechanics.attachment_elastic_constant; 
+	parameters[cca_spring_index] = pCD->phenotype.mechanics.attachment_elastic_constant(); 
 
     // cell adhesion affinities 
 	static std::string search_for1 = "adhesive affinity to " + cell_definitions_by_type[0]->name ; 
 	static int first_affinity_index = find_behavior_index( search_for1 ); 
-	std::copy(  pCD->phenotype.mechanics.cell_adhesion_affinities.begin(), 
-				pCD->phenotype.mechanics.cell_adhesion_affinities.end() ,
+	std::copy(  pCD->phenotype.mechanics.cell_adhesion_affinities(), 
+				pCD->phenotype.mechanics.cell_adhesion_affinities() + n ,
 				parameters.begin()+first_affinity_index ); 
 
 	// max relative maximum adhesion distance 
 	static int max_adhesion_distance_index = find_behavior_index("relative maximum adhesion distance"); 
-	parameters[max_adhesion_distance_index] = pCD->phenotype.mechanics.relative_maximum_adhesion_distance; 
+	parameters[max_adhesion_distance_index] = pCD->phenotype.mechanics.relative_maximum_adhesion_distance(); 
 
 	// cell-cell repulsion 
 	static int ccr_index = find_behavior_index("cell-cell repulsion"); 
-	parameters[ccr_index] = pCD->phenotype.mechanics.cell_cell_repulsion_strength; 
+	parameters[ccr_index] = pCD->phenotype.mechanics.cell_cell_repulsion_strength(); 
 
 	// cell-BM adhesion 
 	static int cba_index = find_behavior_index("cell-BM adhesion"); 
-	parameters[cba_index] = pCD->phenotype.mechanics.cell_BM_adhesion_strength; 
+	parameters[cba_index] = pCD->phenotype.mechanics.cell_BM_adhesion_strength(); 
 	
 	// cell-BM repulsion 
 	static int cbr_index = find_behavior_index("cell-BM repulsion"); 
-	parameters[cbr_index] = pCD->phenotype.mechanics.cell_BM_repulsion_strength; 
+	parameters[cbr_index] = pCD->phenotype.mechanics.cell_BM_repulsion_strength(); 
 
 	// apoptotic cell phagocytosis
 	static int apop_phag_index = find_behavior_index("phagocytose apoptotic cell"); 
@@ -2322,15 +2323,15 @@ std::vector<double> get_base_behaviors( Cell* pCell )
 
 	// set cell attachment rate  
 	static int attachment_rate_ind = find_behavior_index( "cell attachment rate"); 
-	parameters[attachment_rate_ind] = pCD->phenotype.mechanics.attachment_rate; 
+	parameters[attachment_rate_ind] = pCD->phenotype.mechanics.attachment_rate(); 
 
 	// set cell detachment rate  
 	static int detachment_rate_ind = find_behavior_index( "cell detachment rate"); 
-	parameters[detachment_rate_ind] = pCD->phenotype.mechanics.detachment_rate; 
+	parameters[detachment_rate_ind] = pCD->phenotype.mechanics.detachment_rate(); 
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
-	parameters[max_attachments_ind] = pCD->phenotype.mechanics.maximum_number_of_attachments; 
+	parameters[max_attachments_ind] = pCD->phenotype.mechanics.maximum_number_of_attachments(); 
 
 	// cell damage rate (effector attack)
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 
@@ -2353,7 +2354,7 @@ std::vector<double> get_base_behaviors( Cell* pCell )
 
 double get_single_base_behavior( Cell* pCell , int index )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	Cell_Definition* pCD = find_cell_definition( pCell->type_name ); 	
@@ -2368,24 +2369,24 @@ double get_single_base_behavior( Cell* pCell , int index )
 	// substrate-related behaviors 
 
 	// first m entries are secretion 
-	static int first_secretion_index = find_behavior_index( microenvironment.density_names[0] + " secretion" ); // 0; 
+	static int first_secretion_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion" ); // 0; 
 	if( index >= first_secretion_index && index < first_secretion_index + m )
-	{ return pCD->phenotype.secretion.secretion_rates[index-first_secretion_index]; }
+	{ return pCD->phenotype.secretion.secretion_rates()[index-first_secretion_index]; }
 
 	// next m entries are secretion targets
-	static int first_secretion_target_index = find_behavior_index( microenvironment.density_names[0] + " secretion target" ); // m; 
+	static int first_secretion_target_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion target" ); // m; 
 	if( index >= first_secretion_target_index && index < first_secretion_target_index + m )
-	{ return pCD->phenotype.secretion.saturation_densities[index-first_secretion_target_index]; }
+	{ return pCD->phenotype.secretion.saturation_densities()[index-first_secretion_target_index]; }
 
 	// next m entries are uptake rates
-	static int first_uptake_index = find_behavior_index( microenvironment.density_names[0] + " uptake" );  // 2*m; 
+	static int first_uptake_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " uptake" );  // 2*m; 
 	if( index >= first_uptake_index && index < first_uptake_index + m )
-	{ return pCD->phenotype.secretion.uptake_rates[index-first_uptake_index]; }
+	{ return pCD->phenotype.secretion.uptake_rates()[index-first_uptake_index]; }
 
 	// next m entries are net export rates 
-	static int first_export_index = find_behavior_index( microenvironment.density_names[0] + " export" ); //  3*m; 
+	static int first_export_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " export" ); //  3*m; 
 	if( index >= first_export_index && index < first_export_index + m )
-	{ return pCD->phenotype.secretion.net_export_rates[index-first_export_index]; }
+	{ return pCD->phenotype.secretion.net_export_rates()[index-first_export_index]; }
 
 	// cycle entry (exit from phase 0) and exit from up to 5 more phases 
 	static int first_cycle_index = find_behavior_index("exit from cycle phase 0" ); //  4*m; 
@@ -2421,57 +2422,57 @@ double get_single_base_behavior( Cell* pCell , int index )
 	// migration speed
 	static int migr_spd_index = find_behavior_index( "migration speed"); 
 	if( index == migr_spd_index )
-	{ return pCD->phenotype.motility.migration_speed; }
+	{ return pCD->phenotype.motility.migration_speed(); }
 
 	// migration bias 
 	static int migr_bias_index = find_behavior_index( "migration bias"); 
 	if( index == migr_bias_index )
-	{ return pCD->phenotype.motility.migration_bias; }
+	{ return pCD->phenotype.motility.migration_bias(); }
 
 	// migration persistence time
 	static int migr_pt_index = find_behavior_index( "migration persistence time"); 
 	if( index == migr_pt_index )
-	{ return pCD->phenotype.motility.persistence_time; }
+	{ return pCD->phenotype.motility.persistence_time(); }
 
 	// chemotactic sensitivities 
-	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment.density_names[0] ); 
+	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment_i()->get_density_names()[0] ); 
 	if( index >= first_chemotaxis_index && index < first_chemotaxis_index + m )
-	{ return pCD->phenotype.motility.chemotactic_sensitivities[index-first_chemotaxis_index]; }
+	{ return pCD->phenotype.motility.chemotactic_sensitivities()[index-first_chemotaxis_index]; }
 
 	// cell-cell adhesion 
 	static int cca_index = find_behavior_index( "cell-cell adhesion" ); 
 	if( index == cca_index )
-	{ return pCD->phenotype.mechanics.cell_cell_adhesion_strength; }
+	{ return pCD->phenotype.mechanics.cell_cell_adhesion_strength(); }
 
 	// cell-cell "springs"
 	static int cca_spring_index = find_behavior_index( "cell-cell adhesion elastic constant" );  
 	if( index == cca_spring_index )
-	{ return pCD->phenotype.mechanics.attachment_elastic_constant; }
+	{ return pCD->phenotype.mechanics.attachment_elastic_constant(); }
 
     // cell adhesion affinities 
 	static int first_affinity_index = find_behavior_index("adhesive affinity to " + cell_definitions_by_type[0]->name ); 
 	if( index >= first_affinity_index && index < first_affinity_index + n )
-	{ return pCD->phenotype.mechanics.cell_adhesion_affinities[index-first_affinity_index]; }
+	{ return pCD->phenotype.mechanics.cell_adhesion_affinities()[index-first_affinity_index]; }
 
 	// max relative maximum adhesion distance 
 	static int max_adh_index = find_behavior_index("relative maximum adhesion distance" ); 
 	if( index == max_adh_index )
-	{ return pCD->phenotype.mechanics.relative_maximum_adhesion_distance; }
+	{ return pCD->phenotype.mechanics.relative_maximum_adhesion_distance(); }
 
 	// cell-cell repulsion 
 	static int ccr_index = find_behavior_index("cell-cell repulsion" ); 
 	if( index == ccr_index )
-	{ return pCD->phenotype.mechanics.cell_cell_repulsion_strength; }
+	{ return pCD->phenotype.mechanics.cell_cell_repulsion_strength(); }
 
 	// cell-BM adhesion 
 	static int cba_index = find_behavior_index("cell-BM adhesion" ); 
 	if( index == cba_index )
-	{ return pCD->phenotype.mechanics.cell_BM_adhesion_strength; }
+	{ return pCD->phenotype.mechanics.cell_BM_adhesion_strength(); }
 	
 	// cell-BM repulsion 
 	static int cbr_index = find_behavior_index("cell-BM repulsion" ); 
 	if( index == cbr_index )
-	{ return pCD->phenotype.mechanics.cell_BM_repulsion_strength; }
+	{ return pCD->phenotype.mechanics.cell_BM_repulsion_strength(); }
 
 	// apoptotic cell phagocytosis
 	static int apop_phag_index = find_behavior_index("phagocytose apoptotic cell" ); 
@@ -2538,17 +2539,17 @@ double get_single_base_behavior( Cell* pCell , int index )
 	// set cell attachment rate  
 	static int attachment_rate_ind = find_behavior_index( "cell attachment rate"); 
 	if( index == attachment_rate_ind )
-	{ return pCD->phenotype.mechanics.attachment_rate; }
+	{ return pCD->phenotype.mechanics.attachment_rate(); }
 
 	// set cell detachment rate  
 	static int detachment_rate_ind = find_behavior_index( "cell detachment rate"); 
 	if( index == detachment_rate_ind )
-	{ return pCD->phenotype.mechanics.detachment_rate; }
+	{ return pCD->phenotype.mechanics.detachment_rate(); }
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
 	if( index == max_attachments_ind )
-	{ return pCD->phenotype.mechanics.maximum_number_of_attachments; }
+	{ return pCD->phenotype.mechanics.maximum_number_of_attachments(); }
 
 	// cell attack damage rate (effector attack)
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 
@@ -2575,7 +2576,7 @@ double get_single_base_behavior( Cell* pCell , int index )
 
 double get_single_base_behavior( Cell_Definition* pCD , int index )
 {
-	static int m = microenvironment.number_of_densities(); 
+	static int m = microenvironment_i()->number_of_densities(); 
 	static int n = cell_definition_indices_by_name.size(); 
 
 	// Cell_Definition* pCD = find_cell_definition( pCell->type_name ); 	
@@ -2590,24 +2591,24 @@ double get_single_base_behavior( Cell_Definition* pCD , int index )
 	// substrate-related behaviors 
 
 	// first m entries are secretion 
-	static int first_secretion_index = find_behavior_index( microenvironment.density_names[0] + " secretion" ); // 0; 
+	static int first_secretion_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion" ); // 0; 
 	if( index >= first_secretion_index && index < first_secretion_index + m )
-	{ return pCD->phenotype.secretion.secretion_rates[index-first_secretion_index]; }
+	{ return pCD->phenotype.secretion.secretion_rates()[index-first_secretion_index]; }
 
 	// next m entries are secretion targets
-	static int first_secretion_target_index = find_behavior_index( microenvironment.density_names[0] + " secretion target" ); // m; 
+	static int first_secretion_target_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " secretion target" ); // m; 
 	if( index >= first_secretion_target_index && index < first_secretion_target_index + m )
-	{ return pCD->phenotype.secretion.saturation_densities[index-first_secretion_target_index]; }
+	{ return pCD->phenotype.secretion.saturation_densities()[index-first_secretion_target_index]; }
 
 	// next m entries are uptake rates
-	static int first_uptake_index = find_behavior_index( microenvironment.density_names[0] + " uptake" );  // 2*m; 
+	static int first_uptake_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " uptake" );  // 2*m; 
 	if( index >= first_uptake_index && index < first_uptake_index + m )
-	{ return pCD->phenotype.secretion.uptake_rates[index-first_uptake_index]; }
+	{ return pCD->phenotype.secretion.uptake_rates()[index-first_uptake_index]; }
 
 	// next m entries are net export rates 
-	static int first_export_index = find_behavior_index( microenvironment.density_names[0] + " export" ); //  3*m; 
+	static int first_export_index = find_behavior_index( microenvironment_i()->get_density_names()[0] + " export" ); //  3*m; 
 	if( index >= first_export_index && index < first_export_index + m )
-	{ return pCD->phenotype.secretion.net_export_rates[index-first_export_index]; }
+	{ return pCD->phenotype.secretion.net_export_rates()[index-first_export_index]; }
 
 	// cycle entry (exit from phase 0) and exit from up to 5 more phases 
 	static int first_cycle_index = find_behavior_index("exit from cycle phase 0" ); //  4*m; 
@@ -2643,57 +2644,57 @@ double get_single_base_behavior( Cell_Definition* pCD , int index )
 	// migration speed
 	static int migr_spd_index = find_behavior_index( "migration speed"); 
 	if( index == migr_spd_index )
-	{ return pCD->phenotype.motility.migration_speed; }
+	{ return pCD->phenotype.motility.migration_speed(); }
 
 	// migration bias 
 	static int migr_bias_index = find_behavior_index( "migration bias"); 
 	if( index == migr_bias_index )
-	{ return pCD->phenotype.motility.migration_bias; }
+	{ return pCD->phenotype.motility.migration_bias(); }
 
 	// migration persistence time
 	static int migr_pt_index = find_behavior_index( "migration persistence time"); 
 	if( index == migr_pt_index )
-	{ return pCD->phenotype.motility.persistence_time; }
+	{ return pCD->phenotype.motility.persistence_time(); }
 
 	// chemotactic sensitivities 
-	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment.density_names[0] ); 
+	static int first_chemotaxis_index = find_behavior_index( "chemotactic response to " + microenvironment_i()->get_density_names()[0] ); 
 	if( index >= first_chemotaxis_index && index < first_chemotaxis_index + m )
-	{ return pCD->phenotype.motility.chemotactic_sensitivities[index-first_chemotaxis_index]; }
+	{ return pCD->phenotype.motility.chemotactic_sensitivities()[index-first_chemotaxis_index]; }
 
 	// cell-cell adhesion 
 	static int cca_index = find_behavior_index( "cell-cell adhesion" ); 
 	if( index == cca_index )
-	{ return pCD->phenotype.mechanics.cell_cell_adhesion_strength; }
+	{ return pCD->phenotype.mechanics.cell_cell_adhesion_strength(); }
 
 	// cell-cell "springs"
 	static int cca_spring_index = find_behavior_index( "cell-cell adhesion elastic constant" );  
 	if( index == cca_spring_index )
-	{ return pCD->phenotype.mechanics.attachment_elastic_constant; }
+	{ return pCD->phenotype.mechanics.attachment_elastic_constant(); }
 
     // cell adhesion affinities 
 	static int first_affinity_index = find_behavior_index("adhesive affinity to " + cell_definitions_by_type[0]->name ); 
 	if( index >= first_affinity_index && index < first_affinity_index + n )
-	{ return pCD->phenotype.mechanics.cell_adhesion_affinities[index-first_affinity_index]; }
+	{ return pCD->phenotype.mechanics.cell_adhesion_affinities()[index-first_affinity_index]; }
 
 	// max relative maximum adhesion distance 
 	static int max_adh_index = find_behavior_index("relative maximum adhesion distance" ); 
 	if( index == max_adh_index )
-	{ return pCD->phenotype.mechanics.relative_maximum_adhesion_distance; }
+	{ return pCD->phenotype.mechanics.relative_maximum_adhesion_distance(); }
 
 	// cell-cell repulsion 
 	static int ccr_index = find_behavior_index("cell-cell repulsion" ); 
 	if( index == ccr_index )
-	{ return pCD->phenotype.mechanics.cell_cell_repulsion_strength; }
+	{ return pCD->phenotype.mechanics.cell_cell_repulsion_strength(); }
 
 	// cell-BM adhesion 
 	static int cba_index = find_behavior_index("cell-BM adhesion" ); 
 	if( index == cba_index )
-	{ return pCD->phenotype.mechanics.cell_BM_adhesion_strength; }
+	{ return pCD->phenotype.mechanics.cell_BM_adhesion_strength(); }
 	
 	// cell-BM repulsion 
 	static int cbr_index = find_behavior_index("cell-BM repulsion" ); 
 	if( index == cbr_index )
-	{ return pCD->phenotype.mechanics.cell_BM_repulsion_strength; }
+	{ return pCD->phenotype.mechanics.cell_BM_repulsion_strength(); }
 
 	// apoptotic cell phagocytosis
 	static int apop_phag_index = find_behavior_index("phagocytose apoptotic cell" ); 
@@ -2760,17 +2761,17 @@ double get_single_base_behavior( Cell_Definition* pCD , int index )
 	// set cell attachment rate  
 	static int attachment_rate_ind = find_behavior_index( "cell attachment rate"); 
 	if( index == attachment_rate_ind )
-	{ return pCD->phenotype.mechanics.attachment_rate; }
+	{ return pCD->phenotype.mechanics.attachment_rate(); }
 
 	// set cell detachment rate  
 	static int detachment_rate_ind = find_behavior_index( "cell detachment rate"); 
 	if( index == detachment_rate_ind )
-	{ return pCD->phenotype.mechanics.detachment_rate; }
+	{ return pCD->phenotype.mechanics.detachment_rate(); }
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
 	if( index == max_attachments_ind )
-	{ return pCD->phenotype.mechanics.maximum_number_of_attachments; }
+	{ return pCD->phenotype.mechanics.maximum_number_of_attachments(); }
 
 	// cell attack damage rate (effector attack)
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 

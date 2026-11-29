@@ -111,7 +111,7 @@ void create_cell_types( void )
 	cell_defaults.functions.custom_cell_rule = custom_function; 
 	cell_defaults.functions.contact_function = contact_function; 
 	
-	cell_defaults.phenotype.mechanics.attachment_elastic_constant = 
+	cell_defaults.phenotype.mechanics.attachment_elastic_constant() = 
 		parameters.doubles("attachment_elastic_constant"); 
 		
 	/*
@@ -283,7 +283,7 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt )
 		{ pCell->functions.update_migration_bias = head_migration_direction; }
 		else
 		{ pCell->functions.update_migration_bias = tail_migration_direction; }
-		phenotype.secretion.secretion_rates[nSignal] = 100; 
+		phenotype.secretion.secretion_rates()[nSignal] = 100; 
 		pCell->set_internal_uptake_constants(diffusion_dt);
 	} 
 	
@@ -291,7 +291,7 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt )
 	if( number_of_attachments > 1 )
 	{
 		pCell->functions.update_migration_bias = middle_migration_direction;
-		phenotype.secretion.secretion_rates[nSignal] = 1; 
+		phenotype.secretion.secretion_rates()[nSignal] = 1; 
 		pCell->set_internal_uptake_constants(diffusion_dt);
 	} 
 	
@@ -329,17 +329,17 @@ void contact_function( Cell* pMe, Phenotype& phenoMe,
 
 void head_migration_direction( Cell* pCell, Phenotype& phenotype, double dt )
 {
-	phenotype.motility.chemotaxis_direction = parameters.doubles("head_migration_direction"); 
+	phenotype.motility.chemotaxis_direction() = parameters.doubles("head_migration_direction"); 
 	
-	phenotype.motility.migration_speed = parameters.doubles("head_migration_speed"); 
-	phenotype.motility.migration_bias = parameters.doubles("head_migration_bias");
-	phenotype.motility.persistence_time =parameters.doubles("head_migration_persistence"); 
+	phenotype.motility.migration_speed() = parameters.doubles("head_migration_speed"); 
+	phenotype.motility.migration_bias() = parameters.doubles("head_migration_bias");
+	phenotype.motility.persistence_time() =parameters.doubles("head_migration_persistence"); 
 	
 	// use this for fun rotational paths 
 	/*
-	double r = norm( pCell->position ) + 1e-16; 
-	phenotype.motility.migration_bias_direction[0] = - pCell->position[1] / r; 
-	phenotype.motility.migration_bias_direction[1] = pCell->position[0] / r; 
+	double r = norm( pCell->position() ) + 1e-16; 
+	phenotype.motility.migration_bias_direction[0] = - pCell->position()[1] / r; 
+	phenotype.motility.migration_bias_direction[1] = pCell->position()[0] / r; 
 
 	normalize( &(phenotype.motility.migration_bias_direction) ); 
 	return; 
@@ -350,11 +350,11 @@ void head_migration_direction( Cell* pCell, Phenotype& phenotype, double dt )
 
 void tail_migration_direction( Cell* pCell, Phenotype& phenotype, double dt )
 {
-	phenotype.motility.chemotaxis_direction = parameters.doubles("tail_migration_direction"); 
+	phenotype.motility.chemotaxis_direction() = parameters.doubles("tail_migration_direction"); 
 	
-	phenotype.motility.migration_speed = parameters.doubles("tail_migration_speed");  0; 
-	phenotype.motility.migration_bias = parameters.doubles("tail_migration_bias");0.5; 
-	phenotype.motility.persistence_time = parameters.doubles("tail_migration_persistence"); 100; 
+	phenotype.motility.migration_speed() = parameters.doubles("tail_migration_speed");  0; 
+	phenotype.motility.migration_bias() = parameters.doubles("tail_migration_bias");0.5; 
+	phenotype.motility.persistence_time() = parameters.doubles("tail_migration_persistence"); 100; 
 
 	return chemotaxis_function( pCell,phenotype,dt); 
 }
@@ -368,11 +368,11 @@ void middle_migration_direction( Cell* pCell, Phenotype& phenotype , double dt )
 		pCell->state.attached_cells[0]->custom_data["head"] )
 	{ pUpstream = pCell->state.attached_cells[1]; }
 	
-	phenotype.motility.migration_speed = parameters.doubles("middle_migration_speed"); 
-	phenotype.motility.migration_bias_direction = 
-		pUpstream->phenotype.motility.migration_bias_direction;
-		
-	normalize( &(phenotype.motility.migration_bias_direction) ); 
+	phenotype.motility.migration_speed() = parameters.doubles("middle_migration_speed"); 
+	int dims = phenotype.motility.restrict_to_2D() ? 2 : 3;
+	for (int i = 0; i < dims; i++)
+		phenotype.motility.migration_bias_direction()[i] = pUpstream->phenotype.motility.migration_bias_direction()[i];
+	normalize( phenotype.motility.migration_bias_direction(), dims ); 
 		
 	return; 
 }

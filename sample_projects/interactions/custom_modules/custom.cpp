@@ -376,16 +376,16 @@ void bacteria_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// also, replace phenotype function 
 	if( phenotype.death.dead == true )
 	{
-		phenotype.secretion.net_export_rates[nQuorum] = 0; 
-		phenotype.secretion.net_export_rates[nToxin] = 0; 
+		phenotype.secretion.net_export_rates()[nQuorum] = 0; 
+		phenotype.secretion.net_export_rates()[nToxin] = 0; 
 
-		phenotype.secretion.net_export_rates[nDebris] = phenotype.volume.total; 
+		phenotype.secretion.net_export_rates()[nDebris] = phenotype.volume.total; 
 		
 		pCell->functions.update_phenotype = NULL; 
 		return; 
 	}
 
-	std::vector<double> samples = pCell->nearest_density_vector(); 
+	double* samples = pCell->nearest_density_vector(); 
 	double R = samples[nR];
 	double Q = samples[nQuorum]; 
 	double Tox = samples[nToxin]; 
@@ -408,21 +408,21 @@ void bacteria_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// resource decreases motile speed  
 
 	double signal = R; 
-	base_val = pCD->phenotype.motility.migration_speed; 
+	base_val = pCD->phenotype.motility.migration_speed(); 
 	double max_response = 0.0; 
 	static double motility_resource_halfmax = 
 		pCD->custom_data["migration_speed_halfmax"]; // 0.25 // parameters.doubles("bacteria_motility_resource_halfmax");
 	double hill = Hill_response_function( signal, motility_resource_halfmax , 1.5);  
-	phenotype.motility.migration_speed = base_val + (max_response-base_val)*hill;
+	phenotype.motility.migration_speed() = base_val + (max_response-base_val)*hill;
 
 	// quorum and resource increases motility bias 
 	signal = Q+R; 
-	base_val = pCD->phenotype.motility.migration_speed; 
+	base_val = pCD->phenotype.motility.migration_speed(); 
 	max_response = 1.0; 
 	static double bias_halfmax = pCD->custom_data["migration_bias_halfmax"]; 
 		// 0.5 //  parameters.doubles("bacteria_migration_bias_halfmax");
 	hill = Hill_response_function( signal, bias_halfmax , 1.5);  
-	phenotype.motility.migration_bias = base_val + (max_response-base_val)*hill; 
+	phenotype.motility.migration_bias() = base_val + (max_response-base_val)*hill; 
 
 	// damage increases death 
 	static int nApoptosis = phenotype.death.find_death_model_index( PhysiCell_constants::apoptosis_death_model );
@@ -457,12 +457,12 @@ void macrophage_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// if dead, release debris
 	if( phenotype.death.dead == true )
 	{
-		phenotype.secretion.net_export_rates[nDebris] = phenotype.volume.total; 
+		phenotype.secretion.net_export_rates()[nDebris] = phenotype.volume.total; 
 		pCell->functions.update_phenotype = NULL; 
 		return;
 	}	
 
-	std::vector<double> samples = pCell->nearest_density_vector(); 
+	double* samples = pCell->nearest_density_vector(); 
 	double PIF = samples[nPIF];
 	double debris = samples[nDebris]; 
 	double Q = samples[nQ];
@@ -473,14 +473,14 @@ void macrophage_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 
 	int num_bacteria = 0; 
 	int num_dead = 0; 
-	for( int n=0; n < pCell->state.neighbors.size(); n++ )
+	for( int n=0; n < pCell->get_neighbors_count(); n++ )
 	{
-		Cell* pC = pCell->state.neighbors[n]; 
+		Cell* pC = pCell->get_neighbor(n); 
 		if( pC->phenotype.death.dead == true )
 		{ num_dead++; }
 		else
 		{ 
-			if( pC->type == bacteria_type )
+			if( pC->type() == bacteria_type )
 			{ num_bacteria++; }
 		}
 	}
@@ -493,7 +493,7 @@ void macrophage_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	static double secretion_debris_sensitivity = 2; 
 	static double secretion_quorum_sensitivity = 5; 
 
-	double base_val = pCD->phenotype.secretion.secretion_rates[nPIF]; 
+	double base_val = pCD->phenotype.secretion.secretion_rates()[nPIF]; 
 	double max_response = 10; // phenotype.volume.total; 
 	double signal = 
 		secretion_dead_sensitivity*num_dead + 
@@ -504,15 +504,15 @@ void macrophage_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	double hill = Hill_response_function( signal , half_max , 1.5 ); 
 	
 	
-	phenotype.secretion.secretion_rates[nPIF] = base_val + (max_response-base_val)*hill; 
+	phenotype.secretion.secretion_rates()[nPIF] = base_val + (max_response-base_val)*hill; 
 	
 /*	
 	#pragma omp critical
 	{
-	std::cout << "secretion index: " << nPIF << " base: " << base_val << " max: " << max_response << " actual: " << phenotype.secretion.secretion_rates[nPIF] << std::endl; 
+	std::cout << "secretion index: " << nPIF << " base: " << base_val << " max: " << max_response << " actual: " << phenotype.secretion.secretion_rates()[nPIF] << std::endl; 
 	std::cout << "\tsignal: " << signal << " vs halfmax: " << half_max << std::endl; 
 	std::cout << "\t\tdead: " << num_dead << " bac: " << num_bacteria << " debris: " << debris << " Q: " << Q << std::endl; 
-	std::cout << "\t\t\tsaturation: " << phenotype.secretion.saturation_densities[nPIF]<< std::endl; 
+	std::cout << "\t\t\tsaturation: " << phenotype.secretion.saturation_densities()[nPIF]<< std::endl; 
 	}
 */	
 
@@ -521,13 +521,13 @@ void macrophage_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	static double bias_debris_sensitivity = 0.1; 
 	static double bias_quorum_sensitivity = 1; 
 
-	base_val = pCD->phenotype.motility.migration_bias; 
+	base_val = pCD->phenotype.motility.migration_bias(); 
 	max_response = 0.75; 
 	signal = bias_debris_sensitivity*debris + 
 		bias_quorum_sensitivity*Q ; // + 10 * PIF; 
 	half_max = pCD->custom_data["migration_bias_halfmax"]; // 0.01 // 0.005 //0.1 // 0.05
 	hill = Hill_response_function( signal , half_max , 1.5 ); 
-	phenotype.motility.migration_bias = base_val + (max_response-base_val)*hill; 	
+	phenotype.motility.migration_bias() = base_val + (max_response-base_val)*hill; 	
 
 /*
 	#pragma omp critical 
@@ -543,13 +543,13 @@ void macrophage_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 
 	// migration speed slows down in the presence of debris or quorum factor 
 
-	base_val = pCD->phenotype.motility.migration_speed; 
+	base_val = pCD->phenotype.motility.migration_speed(); 
 	max_response = 0.1 * base_val; 
 	signal = bias_debris_sensitivity*debris + 
 		bias_quorum_sensitivity*Q ; // + 10 * PIF; 
 	half_max = pCD->custom_data["migration_speed_halfmax"]; // 0.1 // 0.05 
 	hill = Hill_response_function( signal , half_max , 1.5 ); 
-	phenotype.motility.migration_speed = base_val + (max_response-base_val)*hill; 	
+	phenotype.motility.migration_speed() = base_val + (max_response-base_val)*hill; 	
 
 	return; 
 }
@@ -566,13 +566,13 @@ void CD8Tcell_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	static int nDebris = microenvironment.find_density_index( "debris" );
 	static int nPIF = microenvironment.find_density_index( "pro-inflammatory"); 
 	
-	std::vector<double> samples = pCell->nearest_density_vector(); 
+	double* samples = pCell->nearest_density_vector(); 
 	double PIF = samples[nPIF];	
 	
 	// if dead, release debris
 	if( phenotype.death.dead == true )
 	{
-		phenotype.secretion.net_export_rates[nDebris] = phenotype.volume.total; 
+		phenotype.secretion.net_export_rates()[nDebris] = phenotype.volume.total; 
 		pCell->functions.update_phenotype = NULL; 
 		return;
 	}
@@ -580,12 +580,12 @@ void CD8Tcell_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// migration bias increases with pro-inflammatory 
 
 	double signal = PIF; 
-	double base_val = pCD->phenotype.motility.migration_bias; 
+	double base_val = pCD->phenotype.motility.migration_bias(); 
 	double max_val = 0.75; 
 	double half_max = pCD->custom_data["migration_bias_halfmax"]; // 0.05 // 0.25 
 	double hill = Hill_response_function( PIF , half_max , 1.5 ); 
 
-	phenotype.motility.migration_bias = base_val + (max_val-base_val)*hill; 
+	phenotype.motility.migration_bias() = base_val + (max_val-base_val)*hill; 
 	
 /*	
 	#pragma omp critical 
@@ -614,13 +614,13 @@ void neutrophil_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	static int nDebris = microenvironment.find_density_index( "debris" );
 	static int nPIF = microenvironment.find_density_index( "pro-inflammatory"); 
 	
-	std::vector<double> samples = pCell->nearest_density_vector(); 
+	double* samples = pCell->nearest_density_vector(); 
 	double PIF = samples[nPIF];	
 	
 	// if dead, release debris
 	if( phenotype.death.dead == true )
 	{
-		phenotype.secretion.net_export_rates[nDebris] = phenotype.volume.total; 
+		phenotype.secretion.net_export_rates()[nDebris] = phenotype.volume.total; 
 		pCell->functions.update_phenotype = NULL; 
 		return;
 	}
@@ -628,12 +628,12 @@ void neutrophil_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// migration bias increases with pro-inflammatory 
 
 	double signal = PIF; 
-	double base_val = pCD->phenotype.motility.migration_bias; 
+	double base_val = pCD->phenotype.motility.migration_bias(); 
 	double max_val = 0.75; 
 	double half_max = pCD->custom_data["migration_bias_halfmax"]; // 0.25 
 	double hill = Hill_response_function( PIF , half_max , 1.5 ); 
 
-	phenotype.motility.migration_bias = base_val + (max_val-base_val)*hill; 
+	phenotype.motility.migration_bias() = base_val + (max_val-base_val)*hill; 
 
 	return; 
 }
@@ -652,12 +652,12 @@ void stem_cell_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	// if dead, release debris
 	if( phenotype.death.dead == true )
 	{
-		phenotype.secretion.net_export_rates[nDebris] = phenotype.volume.total; 
+		phenotype.secretion.net_export_rates()[nDebris] = phenotype.volume.total; 
 		pCell->functions.update_phenotype = NULL; 
 		return;
 	}
 
-	std::vector<double> samples = pCell->nearest_density_vector(); 
+	double* samples = pCell->nearest_density_vector(); 
 	double R = samples[nR];
 	double toxin = samples[nTox];
 
@@ -671,18 +671,18 @@ void stem_cell_phenotype( Cell* pCell, Phenotype& phenotype, double dt )
 	int num_differentiated = 0; 
 	int num_bacteria = 0; 
 	int num_dead = 0; 
-	for( int n=0; n < pCell->state.neighbors.size(); n++ )
+	for( int n=0; n < pCell->get_neighbors_count(); n++ )
 	{
-		Cell* pC = pCell->state.neighbors[n]; 
+		Cell* pC = pCell->get_neighbor(n); 
 		if( pC->phenotype.death.dead == true )
 		{ num_dead++; }
 		else
 		{ 
-			if( pC->type == stem_type )
+			if( pC->type() == stem_type )
 			{ num_stem++; }
-			if( pC->type == diff_type )
+			if( pC->type() == diff_type )
 			{ num_differentiated++; }
-			if( pC->type == bacteria_type )
+			if( pC->type() == bacteria_type )
 			{ num_bacteria++; }
 		}
 	}
@@ -751,12 +751,12 @@ void differentiated_cell_phenotype( Cell* pCell, Phenotype& phenotype, double dt
 	// if dead, release debris
 	if( phenotype.death.dead == true )
 	{
-		phenotype.secretion.net_export_rates[nDebris] = phenotype.volume.total; 
+		phenotype.secretion.net_export_rates()[nDebris] = phenotype.volume.total; 
 		pCell->functions.update_phenotype = NULL; 
 		return;
 	}
 	
-	std::vector<double> samples = pCell->nearest_density_vector(); 
+	double* samples = pCell->nearest_density_vector(); 
 	double R = samples[nR];
 	double toxin = samples[nTox];
 
@@ -765,7 +765,7 @@ void differentiated_cell_phenotype( Cell* pCell, Phenotype& phenotype, double dt
 	double hill = 0.0; 
 
 	// pressure reduces proliferation 
-	signal = pCell->state.simple_pressure;  
+	signal = pCell->simple_pressure();  
 	static double pressure_halfmax = pCD->custom_data["cycling_pressure_halfmax"]; // 0.5 
 	hill = Hill_response_function( signal, pressure_halfmax , 1.5 );  
 	double base_val = pCD->phenotype.cycle.data.exit_rate(0); 

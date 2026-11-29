@@ -113,19 +113,19 @@ void create_bacteria_cell ( void )
 
 	// set oxygen uptake and secretion to zero
 	static int oxygen_idx = microenvironment.find_density_index( "oxygen" ); // 0
-	bacteria_cell.phenotype.secretion.secretion_rates[oxygen_idx] = 0;
-	bacteria_cell.phenotype.secretion.uptake_rates[oxygen_idx] = 0;
-	bacteria_cell.phenotype.secretion.saturation_densities[oxygen_idx] = 0;
+	bacteria_cell.phenotype.secretion.secretion_rates()[oxygen_idx] = 0;
+	bacteria_cell.phenotype.secretion.uptake_rates()[oxygen_idx] = 0;
+	bacteria_cell.phenotype.secretion.saturation_densities()[oxygen_idx] = 0;
 
 	static int glucose_idx = microenvironment.find_density_index( "glucose" );
-	bacteria_cell.phenotype.secretion.secretion_rates[glucose_idx] = 0;
-	bacteria_cell.phenotype.secretion.uptake_rates[glucose_idx] = 0;
-	bacteria_cell.phenotype.secretion.saturation_densities[glucose_idx] = 0;
+	bacteria_cell.phenotype.secretion.secretion_rates()[glucose_idx] = 0;
+	bacteria_cell.phenotype.secretion.uptake_rates()[glucose_idx] = 0;
+	bacteria_cell.phenotype.secretion.saturation_densities()[glucose_idx] = 0;
 	
 	static int acetate_idx = microenvironment.find_density_index( "acetate" );
-	bacteria_cell.phenotype.secretion.secretion_rates[acetate_idx] = 0;
-	bacteria_cell.phenotype.secretion.uptake_rates[acetate_idx] = 0;
-	bacteria_cell.phenotype.secretion.saturation_densities[acetate_idx] = 0;
+	bacteria_cell.phenotype.secretion.secretion_rates()[acetate_idx] = 0;
+	bacteria_cell.phenotype.secretion.uptake_rates()[acetate_idx] = 0;
+	bacteria_cell.phenotype.secretion.saturation_densities()[acetate_idx] = 0;
 
 	// set the default cell type to no phenotype updates
 	bacteria_cell.functions.update_phenotype = NULL;
@@ -155,7 +155,7 @@ void create_cell_types( void )
 	cell_defaults.phenotype.motility.restrict_to_2D = true; // true; 
 	
 	// set to no motility for cancer cells 
-	cell_defaults.phenotype.motility.is_motile = false; 
+	cell_defaults.phenotype.motility.is_motile() = false; 
 
 	// turn the default cycle model to live,
 	// so it's easier to turn off proliferation
@@ -188,7 +188,7 @@ void setup_microenvironment( void )
 void setup_tissue( void )
 {
 	// place a bacterial colony at the center 
-	double cell_radius = cell_defaults.phenotype.geometry.radius; 
+	double cell_radius = cell_defaults.phenotype.geometry.radius(); 
 	double cell_spacing = 0.95 * 2.0 * cell_radius; 
 	double colony_radius = parameters.doubles("colony_radius");
 	
@@ -297,16 +297,16 @@ void update_cell(PhysiCell::Cell* pCell, PhysiCell::Phenotype& phenotype, double
 	std::cout << "acetate flux: " << acetate_flux << std::endl;
 		
 	if ( oxygen_flux < 0)
-		phenotype.secretion.uptake_rates[oxygen_idx] = abs(oxygen_flux / oxygen_density);
+		phenotype.secretion.uptake_rates()[oxygen_idx] = abs(oxygen_flux / oxygen_density);
 
 	if ( glucose_flux < 0)
-		phenotype.secretion.uptake_rates[glucose_idx] = abs(glucose_flux / glucose_density);
+		phenotype.secretion.uptake_rates()[glucose_idx] = abs(glucose_flux / glucose_density);
 
 	if ( acetate_flux < 0 )
-		phenotype.secretion.uptake_rates[acetate_idx] = abs(acetate_flux / acetate_density);
+		phenotype.secretion.uptake_rates()[acetate_idx] = abs(acetate_flux / acetate_density);
 			
 	else if ( acetate_flux > 0 )
-		phenotype.secretion.secretion_rates[acetate_idx] = abs(acetate_flux / acetate_density);
+		phenotype.secretion.secretion_rates()[acetate_idx] = abs(acetate_flux / acetate_density);
 		
   }
   else

@@ -73,7 +73,7 @@
 #include <omp.h>
 #include <fstream>
 
-
+#include "../BioFVM/BioFVM.h"
 #include "../core/PhysiCell.h"
 #include "../modules/PhysiCell_standard_modules.h"   
 
@@ -201,7 +201,7 @@ int main( int argc, char* argv[] )
 	cell_defaults.phenotype.death.rates[necrosis_model_index] = 0.0; 
 
 	// make sure the cells uptake oxygen at the right rate 
-	cell_defaults.phenotype.secretion.uptake_rates[oxygen_substrate_index] = 10; 
+	cell_defaults.phenotype.secretion.uptake_rates()[oxygen_substrate_index] = 10; 
 
 	// update transition times 
 	cell_defaults.phenotype.cycle.data.transition_rate(Q_index,K1_index) = 1.0 / ( 8.5 * 60.0 ); 
@@ -255,8 +255,8 @@ for(int i=0;i<cell_positions.size();i++)
 		// pCell->parameters.necrosis_type= PhysiCell_constants::deterministic_necrosis;
 	}
 
-	for(int i=0;i<all_basic_agents.size();i++){
-		all_basic_agents[i]->set_internal_uptake_constants(dt); 
+	for(int i=0;i<(*all_cells).size();i++){
+		(*all_cells)[i]->set_internal_uptake_constants(dt); 
 	}
 	
 	std::cout << (*all_cells).size() <<" agents created successfully." <<std::endl;
