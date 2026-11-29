@@ -98,7 +98,7 @@ bool Mechanics_Agent::assign_position(double x, double y, double z)
 {
 	position[0] = x;
 	position[1] = y;
-	if ( !get_microenvironment_i()->simulate_2D() )
+	if ( !microenvironment_i()->simulate_2D() )
 	{ position[2] = z; }
 	
 	// update current_mechanics_voxel_index
@@ -148,10 +148,10 @@ void Mechanics_Agent::update_position( double dt )
 	}
 	
 	// new AUgust 2017
-	if( get_microenvironment_i()->simulate_2D() == true )
+	if( microenvironment_i()->simulate_2D() == true )
 	{ velocity_[2] = 0.0; }
 	
-	int dims = get_microenvironment_i()->simulate_2D() ? 2 : 3;
+	int dims = microenvironment_i()->simulate_2D() ? 2 : 3;
 
 	// std::vector<double> old_position = position;
 	for ( int i = 0 ; i < dims ; i++ )

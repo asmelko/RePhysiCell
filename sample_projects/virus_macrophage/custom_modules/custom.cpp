@@ -454,7 +454,7 @@ std::vector<double> integrate_total_substrates( void )
 	for( unsigned int n=0; n < (*all_cells).size(); n++ )
 	{
 		Cell* pC = (*all_cells)[n];
-		for ( int i=0 ; i < get_microenvironment_i()->number_of_densities() ; i++ )
+		for ( int i=0 ; i < microenvironment_i()->number_of_densities() ; i++ )
 		{
 			out[i] += pC->phenotype.molecular.internalized_total_substrates()[i];
 		}
@@ -485,7 +485,7 @@ void avoid_boundaries( Cell* pCell )
 	if( pCell->position()[1] < Ymin + avoid_zone || pCell->position()[1] > Ymax - avoid_zone )
 	{ near_edge = true; } 
 	
-	if( get_microenvironment_i()->simulate_2D() == false )
+	if( microenvironment_i()->simulate_2D() == false )
 	{
 		if( pCell->position()[2] < Zmin + avoid_zone || pCell->position()[2] > Zmax - avoid_zone )
 		{ near_edge = true; } 
@@ -493,7 +493,7 @@ void avoid_boundaries( Cell* pCell )
 	
 	if( near_edge )
 	{
-		int dims = get_microenvironment_i()->simulate_2D() ? 2 : 3;
+		int dims = microenvironment_i()->simulate_2D() ? 2 : 3;
 		for (int i=0; i < dims; i++ )
 		{
 			pCell->velocity()[i] = pCell->position()[i]; // move towards origin

@@ -376,7 +376,7 @@ public:
 
 // Global accessors for the microenvironment interface
 // Implemented in PhysiCell_core_implementation.cpp
-Microenvironment_Interface* get_microenvironment_i();
+Microenvironment_Interface* microenvironment_i();
 
 } // namespace BioFVM
 

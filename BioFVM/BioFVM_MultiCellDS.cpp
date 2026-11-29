@@ -1412,18 +1412,18 @@ bool read_microenvironment_from_matlab( std::string mat_filename )
 	int number_of_mat_voxels = num_cols; 
 	int number_of_mat_substrates = num_rows - 3 -1; 
 
-	if( number_of_mat_substrates != get_microenvironment_i()->number_of_densities() )
+	if( number_of_mat_substrates != microenvironment_i()->number_of_densities() )
 	{
 		std::cout << "Error reading microenvironment from " << mat_filename << "! ";  
-		std::cout << "Expected " << get_microenvironment_i()->number_of_densities() << " substrates but only detected "
+		std::cout << "Expected " << microenvironment_i()->number_of_densities() << " substrates but only detected "
 			<< number_of_mat_substrates << std::endl; 
 		return false; 
 	}
 
-	if( number_of_mat_voxels != get_microenvironment_i()->number_of_voxels() )
+	if( number_of_mat_voxels != microenvironment_i()->number_of_voxels() )
 	{
 		std::cout << "Error reading microenvironment from " << mat_filename << "! ";  
-		std::cout << "Expected " << get_microenvironment_i()->number_of_voxels() << " voxels but only detected "
+		std::cout << "Expected " << microenvironment_i()->number_of_voxels() << " voxels but only detected "
 			<< number_of_mat_voxels << std::endl; 
 		return false; 
 	}
@@ -1432,7 +1432,7 @@ bool read_microenvironment_from_matlab( std::string mat_filename )
 	{
 		// std::cout << microenvironment.mesh.voxels[n].center << " vs " << mat[0][n] << " " << mat[1][n] << " " << mat[2][n] << std::endl; 	
 		for( int k=4; k < num_rows ; k++ )
-		{ get_microenvironment_i()->density_vector(n)[k-4] = mat[k][n]; }
+		{ microenvironment_i()->density_vector(n)[k-4] = mat[k][n]; }
 	}
 
 	std::cout << "done!" << std::endl << std::endl; 

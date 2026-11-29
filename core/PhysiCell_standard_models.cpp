@@ -648,8 +648,8 @@ void initialize_default_cell_definition( void )
 	
 	// set the microenvironment pointer 
 	cell_defaults.pMicroenvironment = NULL;
-	if( BioFVM::get_microenvironment_i() != NULL )
-	{ cell_defaults.sync_to_microenvironment( BioFVM::get_microenvironment_i() );}
+	if( BioFVM::microenvironment_i() != NULL )
+	{ cell_defaults.sync_to_microenvironment( BioFVM::microenvironment_i() );}
 	
 	// make sure phenotype.secretions are correctly sized 
 	
@@ -721,7 +721,7 @@ void update_cell_and_death_parameters_O2_based( Cell* pCell, Phenotype& phenotyp
 	static int end_phase_index; // K_phase_index;
 	static int necrosis_index; 
 	
-	static int oxygen_substrate_index = get_microenvironment_i()->find_density_index( "oxygen" ); 
+	static int oxygen_substrate_index = microenvironment_i()->find_density_index( "oxygen" ); 
 	
 	if( indices_initiated == false )
 	{

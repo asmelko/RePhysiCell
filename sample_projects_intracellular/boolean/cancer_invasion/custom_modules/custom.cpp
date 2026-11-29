@@ -322,7 +322,7 @@ void add_ecm_interaction(Cell* pC, int index_ecm, int index_voxel )
 	if ( dens > EPSILON )
 	{
 		// Distance between agent center and ECM voxel center
-		std::vector<double> displacement = to_vector3(pC->position()) - get_microenvironment_i()->get_mesh().voxels[index_voxel].center;
+		std::vector<double> displacement = to_vector3(pC->position()) - microenvironment_i()->get_mesh().voxels[index_voxel].center;
 		double distance = norm(displacement);
 		// Make sure that the distance is not zero
 		distance = std::max(distance, EPSILON);

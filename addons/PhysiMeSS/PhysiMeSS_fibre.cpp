@@ -80,7 +80,7 @@ void PhysiMeSS_FibreAgent::assign_fibre_orientation()
     mLength = PhysiCell::NormalRandom(pCell->custom_data["fibre_length"], pCell->custom_data["length_normdist_sd"]) / 2.0;
     mRadius = pCell->custom_data["fibre_radius"];
     pCell->assign_orientation();
-    if (get_microenvironment_i()->simulate_2D()) {
+    if (microenvironment_i()->simulate_2D()) {
         if (pCell->custom_data["anisotropic_fibres"] > 0.5){
             double theta = PhysiCell::NormalRandom(pCell->custom_data["fibre_angle"], pCell->custom_data["angle_normdist_sd"]);
             pCell->state.orientation[0] = cos(theta);
@@ -112,15 +112,15 @@ void PhysiMeSS_FibreAgent::assign_fibre_orientation()
 
 void PhysiMeSS_FibreAgent::check_out_of_bounds(std::vector<double>& position)
 {
-    double Xmin = BioFVM::get_microenvironment_i()->get_mesh().bounding_box[0]; 
-	double Ymin = BioFVM::get_microenvironment_i()->get_mesh().bounding_box[1]; 
-	double Zmin = BioFVM::get_microenvironment_i()->get_mesh().bounding_box[2]; 
+    double Xmin = BioFVM::microenvironment_i()->get_mesh().bounding_box[0]; 
+	double Ymin = BioFVM::microenvironment_i()->get_mesh().bounding_box[1]; 
+	double Zmin = BioFVM::microenvironment_i()->get_mesh().bounding_box[2]; 
 
-	double Xmax = BioFVM::get_microenvironment_i()->get_mesh().bounding_box[3]; 
-	double Ymax = BioFVM::get_microenvironment_i()->get_mesh().bounding_box[4]; 
-	double Zmax = BioFVM::get_microenvironment_i()->get_mesh().bounding_box[5]; 
+	double Xmax = BioFVM::microenvironment_i()->get_mesh().bounding_box[3]; 
+	double Ymax = BioFVM::microenvironment_i()->get_mesh().bounding_box[4]; 
+	double Zmax = BioFVM::microenvironment_i()->get_mesh().bounding_box[5]; 
 	
-	if( BioFVM::get_microenvironment_i()->simulate_2D() == true )
+	if( BioFVM::microenvironment_i()->simulate_2D() == true )
     {
         Zmin = 0.0;
         Zmax = 0.0;
@@ -134,11 +134,11 @@ void PhysiMeSS_FibreAgent::check_out_of_bounds(std::vector<double>& position)
     double ye = position[1] + mLength * pCell->state.orientation[1];
     double zs = 0.0;
     double ze = 0.0;
-    if (BioFVM::get_microenvironment_i()->simulate_2D()) {
+    if (BioFVM::microenvironment_i()->simulate_2D()) {
         /*std::cout << " fibre endpoints in 2D are " << xs << " " << ys <<
                         " and " << xe << " " << ye << std::endl; */
     }
-    else if (!BioFVM::get_microenvironment_i()->simulate_2D()) {
+    else if (!BioFVM::microenvironment_i()->simulate_2D()) {
         zs = position[2] - mLength * pCell->state.orientation[2];
         ze = position[2] + mLength * pCell->state.orientation[2];
         /*std::cout << " fibre endpoints in 3D are " << xs << " " << ys << " " << zs <<
@@ -157,7 +157,7 @@ void PhysiMeSS_FibreAgent::check_out_of_bounds(std::vector<double>& position)
         }
     }
     else{
-        if (BioFVM::get_microenvironment_i()->simulate_2D()) {
+        if (BioFVM::microenvironment_i()->simulate_2D()) {
             while (fail_count < 10) {
                 if (xs < Xmin || xe > Xmax || xe < Xmin || xs > Xmax ||
                     ys < Ymin || ye > Ymax || ye < Ymin || ys > Ymax) {
@@ -174,7 +174,7 @@ void PhysiMeSS_FibreAgent::check_out_of_bounds(std::vector<double>& position)
             }
         }
 
-        if (!BioFVM::get_microenvironment_i()->simulate_2D()) {
+        if (!BioFVM::microenvironment_i()->simulate_2D()) {
             while (fail_count < 10) {
                 if (xs < Xmin || xe > Xmax || xe < Xmin || xs > Xmax ||
                     ys < Ymin || ye > Ymax || ye < Ymin || ys > Ymax ||

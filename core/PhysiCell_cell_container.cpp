@@ -207,8 +207,8 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		
 		// new February 2018 
 		// if we need gradients, compute them
-		if( BioFVM::get_microenvironment_i()->calculate_gradients() ) 
-		{ BioFVM::get_microenvironment_i()->compute_all_gradient_vectors();  }
+		if( BioFVM::microenvironment_i()->calculate_gradients() ) 
+		{ BioFVM::microenvironment_i()->compute_all_gradient_vectors();  }
 		// end of new in Feb 2018 
 		
 		// perform interactions -- new in June 2020 
@@ -272,7 +272,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		
 		// Update cell indices in the container
 		get_mechanics_environment_i()->update_container();
-		get_microenvironment_i()->update_container();
+		microenvironment_i()->update_container();
 
 		last_mechanics_time=t;
 	}

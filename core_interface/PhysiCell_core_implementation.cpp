@@ -61,7 +61,7 @@ Mechanics_Environment_Interface* get_mechanics_environment_i()
 
 namespace BioFVM {
 
-Microenvironment_Interface* get_microenvironment_i()
+Microenvironment_Interface* microenvironment_i()
 {
 	if (PhysiCell::CoreImplementation::get_instance() == nullptr)
 	{

@@ -1078,7 +1078,7 @@ Motility_Data::Motility_Data()
 
 void Motility_Data::sync_to_current_microenvironment( void )
 {
-	Microenvironment_Interface* pMicroenvironment = get_microenvironment_i(); 
+	Microenvironment_Interface* pMicroenvironment = microenvironment_i(); 
 	if( pMicroenvironment )
 	{ sync_to_microenvironment( pMicroenvironment ); } 
 	else
@@ -1095,7 +1095,7 @@ void Motility_Data::sync_to_microenvironment( Microenvironment_Interface* pNew_M
 
 double& Motility::chemotactic_sensitivity( std::string name )
 {
-	int n = get_microenvironment_i()->find_density_index(name); 
+	int n = microenvironment_i()->find_density_index(name); 
 	return chemotactic_sensitivities()[n]; 
 }
 
@@ -1231,7 +1231,7 @@ Motility& Motility::operator=( const Motility& rhs )
 			this->motility_vector()[i] = rhs.motility_vector()[i];
 		}
 		
-		for (int i=0; i < get_microenvironment_i()->number_of_densities() ; i++ )
+		for (int i=0; i < microenvironment_i()->number_of_densities() ; i++ )
 			this->chemotactic_sensitivities()[i] = rhs.chemotactic_sensitivities()[i];
 	}
 	return *this;
@@ -1244,7 +1244,7 @@ Secretion_Data::Secretion_Data()
 
 void Secretion_Data::sync_to_current_microenvironment( void )
 {
-	Microenvironment_Interface* pMicroenvironment = get_microenvironment_i();
+	Microenvironment_Interface* pMicroenvironment = microenvironment_i();
 	if( pMicroenvironment )
 	{ sync_to_microenvironment( pMicroenvironment ); }
 }
@@ -1265,7 +1265,7 @@ Secretion::Secretion()
 {
 	pCell = nullptr;
 	pCD = nullptr;
-	pMicroenvironment = get_microenvironment_i(); 
+	pMicroenvironment = microenvironment_i(); 
 
 	return; 
 }
@@ -1344,7 +1344,7 @@ void Secretion::sync_to_current_microenvironment( void )
 	}
 	else
 	{
-		int number_of_densities = get_microenvironment_i()->number_of_densities() ; 
+		int number_of_densities = microenvironment_i()->number_of_densities() ; 
 
 		for (int i = 0; i < number_of_densities; i++) {
 			secretion_rates()[i] = 0.0;
@@ -1360,7 +1360,7 @@ void Secretion::sync_to_microenvironment( Microenvironment_Interface* pNew_Micro
 {
 	pMicroenvironment = pNew_Microenvironment;
 
-	for (int i = 0; i < get_microenvironment_i()->number_of_densities(); i++) {
+	for (int i = 0; i < microenvironment_i()->number_of_densities(); i++) {
 		secretion_rates()[i] = 0.0;
 		uptake_rates()[i] = 0.0;
 		saturation_densities()[i] = 0.0;
@@ -1379,7 +1379,7 @@ void Secretion::advance( Basic_Agent_Interface* pCell, Phenotype& phenotype , do
 	// if there is no microenvironment, attempt to sync. 
 	if( pMicroenvironment == NULL )
 	{
-		sync_to_microenvironment( get_microenvironment_i() ); 
+		sync_to_microenvironment( microenvironment_i() ); 
 
 		// if we've still failed, return. 
 		if( pMicroenvironment == NULL ) 
@@ -1432,25 +1432,25 @@ void Secretion::scale_all_uptake_by_factor( double factor )
 // ease of access
 double& Secretion::secretion_rate( std::string name )
 {
-	int index = get_microenvironment_i()->find_density_index(name); 
+	int index = microenvironment_i()->find_density_index(name); 
 	return secretion_rates()[index]; 
 }
 
 double& Secretion::uptake_rate( std::string name ) 
 {
-	int index = get_microenvironment_i()->find_density_index(name); 
+	int index = microenvironment_i()->find_density_index(name); 
 	return uptake_rates()[index]; 
 }
 
 double& Secretion::saturation_density( std::string name ) 
 {
-	int index = get_microenvironment_i()->find_density_index(name); 
+	int index = microenvironment_i()->find_density_index(name); 
 	return saturation_densities()[index]; 
 }
 
 double& Secretion::net_export_rate( std::string name )  
 {
-	int index = get_microenvironment_i()->find_density_index(name); 
+	int index = microenvironment_i()->find_density_index(name); 
 	return net_export_rates()[index]; 
 }
 
@@ -1461,7 +1461,7 @@ Molecular_Data::Molecular_Data()
 
 void Molecular_Data::sync_to_current_microenvironment( void )
 {
-	Microenvironment_Interface* pMicroenvironment = get_microenvironment_i();
+	Microenvironment_Interface* pMicroenvironment = microenvironment_i();
 	if( pMicroenvironment )
 	{ sync_to_microenvironment( pMicroenvironment ); }
 }
@@ -1481,7 +1481,7 @@ Molecular::Molecular()
 {
 	pCell = nullptr;
 	pCD = nullptr;
-	pMicroenvironment = get_microenvironment_i();
+	pMicroenvironment = microenvironment_i();
 
 	return; 
 }
@@ -1535,7 +1535,7 @@ void Molecular::sync_to_current_microenvironment( void )
 	}
 	else
 	{
-		int number_of_densities = get_microenvironment_i()->number_of_densities() ; 
+		int number_of_densities = microenvironment_i()->number_of_densities() ; 
 
 		for (int i = 0; i < number_of_densities; i++) {
 			internalized_total_substrates()[i] = 0.0;
@@ -1550,7 +1550,7 @@ void Molecular::sync_to_microenvironment( Microenvironment_Interface* pNew_Micro
 {
 	pMicroenvironment = pNew_Microenvironment;
 
-	int number_of_densities = get_microenvironment_i()->number_of_densities() ; 
+	int number_of_densities = microenvironment_i()->number_of_densities() ; 
 
 	for (int i = 0; i < number_of_densities; i++) {
 		internalized_total_substrates()[i] = 0.0;
@@ -1578,7 +1578,7 @@ void Molecular::sync_to_cell_definition( Cell_Definition* pCell_Definition )
 // ease of access 
 double&  Molecular::internalized_total_substrate( std::string name )
 {
-	int index = get_microenvironment_i()->find_density_index(name); 
+	int index = microenvironment_i()->find_density_index(name); 
 	return internalized_total_substrates()[index]; 
 }
 

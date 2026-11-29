@@ -87,8 +87,8 @@ class Cell_Container : public BioFVM::Agent_Container
 	bool initialzed = false;
 	
  public:
- 	const BioFVM::Cartesian_Mesh& get_underlying_mesh() { return mechanics_env_.get_mechanics_mesh(); }
-	std::vector<double>& get_max_cell_interactive_distance_in_voxel() { return mechanics_env_.get_max_cell_interactive_distance_in_voxel(); }
+ 	const BioFVM::Cartesian_Mesh& underlying_mesh() { return mechanics_env_.get_mechanics_mesh(); }
+	std::vector<double>& max_cell_interactive_distance_in_voxel() { return mechanics_env_.get_max_cell_interactive_distance_in_voxel(); }
 	int num_divisions_in_current_step = 0;
 	int num_deaths_in_current_step = 0;
 

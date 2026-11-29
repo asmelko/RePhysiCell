@@ -119,7 +119,7 @@ bool load_PhysiCell_config_file( std::string filename )
 		CoreImplementation::set_instance( new LegacyCoreImplementation() );
 	}
 	
-	if( !get_microenvironment_i()->setup_microenvironment_from_XML( filename ) )
+	if( !microenvironment_i()->setup_microenvironment_from_XML( filename ) )
 	{
 		std::cout << std::endl
 			<< "Warning: microenvironment_setup not found in " << filename << std::endl

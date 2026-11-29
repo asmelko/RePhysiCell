@@ -81,13 +81,13 @@ double Mechanics_Standard_Models::distance_to_domain_edge(CoreEntityPIMPL* pCell
 	int nearest_boundary = -1; 
 	
 	// check against xL and xU
-	double temp_distance = pCell->position[0] - get_microenvironment_i()->get_mesh().bounding_box[0];
+	double temp_distance = pCell->position[0] - microenvironment_i()->get_mesh().bounding_box[0];
 	if( temp_distance < min_distance )
 	{
 		min_distance = temp_distance; 
 		nearest_boundary = 0; 
 	}
-	temp_distance = get_microenvironment_i()->get_mesh().bounding_box[3] - pCell->position[0];
+	temp_distance = microenvironment_i()->get_mesh().bounding_box[3] - pCell->position[0];
 	if( temp_distance < min_distance )
 	{
 		min_distance = temp_distance; 
@@ -95,29 +95,29 @@ double Mechanics_Standard_Models::distance_to_domain_edge(CoreEntityPIMPL* pCell
 	}
 	
 	// check against yL and yU
-	temp_distance = pCell->position[1] - get_microenvironment_i()->get_mesh().bounding_box[1];
+	temp_distance = pCell->position[1] - microenvironment_i()->get_mesh().bounding_box[1];
 	if( temp_distance < min_distance )
 	{
 		min_distance = temp_distance; 
 		nearest_boundary = 2; 
 	}
-	temp_distance = get_microenvironment_i()->get_mesh().bounding_box[4] - pCell->position[1];
+	temp_distance = microenvironment_i()->get_mesh().bounding_box[4] - pCell->position[1];
 	if( temp_distance < min_distance )
 	{
 		min_distance = temp_distance; 
 		nearest_boundary = 3; 
 	}	
 	
-	if( get_microenvironment_i()->simulate_2D() == false )
+	if( microenvironment_i()->simulate_2D() == false )
 	{
 		// if in 3D, check against zL and zU
-		temp_distance = pCell->position[2] - get_microenvironment_i()->get_mesh().bounding_box[2];
+		temp_distance = pCell->position[2] - microenvironment_i()->get_mesh().bounding_box[2];
 		if( temp_distance < min_distance )
 		{
 			min_distance = temp_distance; 
 			nearest_boundary = 4; 
 		}
-		temp_distance = get_microenvironment_i()->get_mesh().bounding_box[5] - pCell->position[2];
+		temp_distance = microenvironment_i()->get_mesh().bounding_box[5] - pCell->position[2];
 		if( temp_distance < min_distance )
 		{
 			min_distance = temp_distance; 
@@ -216,7 +216,7 @@ void Mechanics_Standard_Models::chemotaxis_function( CoreEntityPIMPL* pCellI, do
 	Mechanics_Agent* pCell = dynamic_cast<Mechanics_Agent*>(pCellI->get_mechanics_implementation());
 
 	// bias direction is gradient for the indicated substrate 
-	pCell->motility_data.migration_bias_direction = get_microenvironment_i()->nearest_gradient_vector(pCell->position)[pCell->motility_data.chemotaxis_index];
+	pCell->motility_data.migration_bias_direction = microenvironment_i()->nearest_gradient_vector(pCell->position)[pCell->motility_data.chemotaxis_index];
 	// move up or down gradient based on this direction 
 	pCell->motility_data.migration_bias_direction *= pCell->motility_data.chemotaxis_direction; 
 
@@ -242,7 +242,7 @@ void Mechanics_Standard_Models::advanced_chemotaxis_function_normalized( CoreEnt
 	for( int i=0; i < pCell->motility_data.chemotactic_sensitivities.size(); i++ )
 	{
 		// get and normalize ith gradient 
-		temp = get_microenvironment_i()->nearest_gradient_vector(pCell->position)[i];
+		temp = microenvironment_i()->nearest_gradient_vector(pCell->position)[i];
 		normalize( &temp ); 
 		axpy( pVec , pCell->motility_data.chemotactic_sensitivities[i] , temp ); 
 	}
@@ -265,7 +265,7 @@ void Mechanics_Standard_Models::advanced_chemotaxis_function( CoreEntityPIMPL* p
 	for( int i=0; i < pCell->motility_data.chemotactic_sensitivities.size(); i++ )
 	{
 		// get and normalize ith gradient 
-		axpy( pVec , pCell->motility_data.chemotactic_sensitivities[i] , get_microenvironment_i()->nearest_gradient_vector(pCell->position)[i] );
+		axpy( pVec , pCell->motility_data.chemotactic_sensitivities[i] , microenvironment_i()->nearest_gradient_vector(pCell->position)[i] );
 	}
 	// normalize that 
 	normalize( pVec );

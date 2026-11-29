@@ -541,7 +541,7 @@ void SVG_plot(std::string filename, Microenvironment_Interface &M, double z_slic
 
 				double z_compare = z_displ;
 
-				if (get_microenvironment_i()->simulate_2D() == true){
+				if (microenvironment_i()->simulate_2D() == true){
 					z_compare = z_center;
 				};
 

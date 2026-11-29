@@ -1434,7 +1434,7 @@ int resume_from_MultiCellDS(std::string folder_path, std::string xml_filename, b
 
     // pugi::xml_node microenv_data = doc.child("MultiCellDS").child("microenvironment").child("filename").child("data");
 
-    int retval = recreate_sim_state(cells_mat_filename, *get_microenvironment_i(), custom_data_vars, create_cells, debug_print);
+    int retval = recreate_sim_state(cells_mat_filename, *microenvironment_i(), custom_data_vars, create_cells, debug_print);
 
     return 0;
 }

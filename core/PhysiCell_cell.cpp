@@ -132,8 +132,8 @@ Cell_Definition::Cell_Definition()
 {
 	// set the microenvironment pointer 
 	pMicroenvironment = NULL;
-	if( BioFVM::get_microenvironment_i() != NULL )
-	{ pMicroenvironment = BioFVM::get_microenvironment_i(); }
+	if( BioFVM::microenvironment_i() != NULL )
+	{ pMicroenvironment = BioFVM::microenvironment_i(); }
 
 //	extern std::unordered_map<std::string,int> cell_definition_indices_by_name; 
 //	int number_of_cell_defs = cell_definition_indices_by_name.size(); 
@@ -601,7 +601,7 @@ Cell* Cell::divide( )
 
 	//If this cell has been moved outside of the boundaries, mark it as such.
 	//(If the child cell is outside of the boundaries, that has been taken care of in the assign_position function.)
-	if( !get_container()->get_underlying_mesh().is_position_valid(position()[0], position()[1], position()[2]))
+	if( !get_container()->underlying_mesh().is_position_valid(position()[0], position()[1], position()[2]))
 	{
 		is_out_of_domain() = true;
 		is_active() = false;
@@ -664,11 +664,11 @@ void Cell::set_total_volume(double volume)
 	// Here the current mechanics voxel index may not be initialized, when position is still unknown. 
 	if (current_mechanics_voxel_index() >= 0)
     {
-        if( get_container()->get_max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] < 
+        if( get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] < 
             phenotype.geometry.radius() * phenotype.mechanics.relative_maximum_adhesion_distance() )
         {
             // get_container()->max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index()]= phenotype.geometry.radius()*parameters.max_interaction_distance_factor;
-            get_container()->get_max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] = phenotype.geometry.radius()
+            get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] = phenotype.geometry.radius()
                 * phenotype.mechanics.relative_maximum_adhesion_distance();
         }
 	}
@@ -758,7 +758,7 @@ Cell_Container * Cell::get_container()
 {
 	if(container == NULL)
 	{
-		container = (Cell_Container *)get_microenvironment_i()->get_agent_container();
+		container = (Cell_Container *)microenvironment_i()->get_agent_container();
 	}
 	
 	return container;
@@ -779,7 +779,7 @@ void Cell::copy_data(Cell* copy_me)
 	custom_data = copy_me->custom_data; 
 	parameters = copy_me->parameters; 
 
-	int dims = get_microenvironment_i()->simulate_2D() ? 2 : 3;
+	int dims = microenvironment_i()->simulate_2D() ? 2 : 3;
 	
 	for ( int i = 0 ; i < dims ; i++ )
 	{ velocity()[i] = copy_me->velocity()[i]; }
@@ -808,9 +808,9 @@ Cell* create_cell( Cell* (*custom_instantiate)())
 	
 	// new usability enhancements in May 2017 
 	
-	if( BioFVM::get_microenvironment_i() )
+	if( BioFVM::microenvironment_i() )
 	{
-		pNew->register_microenvironment( BioFVM::get_microenvironment_i() );
+		pNew->register_microenvironment( BioFVM::microenvironment_i() );
 	}
 
 	// All the phenotype and other data structures are already set 
@@ -901,10 +901,10 @@ void Cell::convert_to_cell_definition( Cell_Definition& cd )
 	// Here the current mechanics voxel index may not be initialized, when position is still unknown. 
 	if (current_mechanics_voxel_index() >= 0)
     {
-        if( get_container()->get_max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] < 
+        if( get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] < 
             phenotype.geometry.radius() * phenotype.mechanics.relative_maximum_adhesion_distance() )
         {
-            get_container()->get_max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] = phenotype.geometry.radius()
+            get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] = phenotype.geometry.radius()
                 * phenotype.mechanics.relative_maximum_adhesion_distance();
         }
 	}
@@ -1207,21 +1207,21 @@ void Cell::fuse_cell( Cell* pCell_to_fuse )
 		axpy( &new_position , pCell_to_fuse->phenotype.volume.total , pCell_to_fuse->position() ); // vol_B*x_B + vol_S*x_S
 		new_position /= total_volume; // (vol_B*x_B+vol_S*x_S)/(vol_B+vol_S);
 
-		static double xL = get_microenvironment_i()->get_mesh().bounding_box[0];		 
-		static double xU = get_microenvironment_i()->get_mesh().bounding_box[3]; 
+		static double xL = microenvironment_i()->get_mesh().bounding_box[0];		 
+		static double xU = microenvironment_i()->get_mesh().bounding_box[3]; 
 
-		static double yL = get_microenvironment_i()->get_mesh().bounding_box[1];		 
-		static double yU = get_microenvironment_i()->get_mesh().bounding_box[4]; 
+		static double yL = microenvironment_i()->get_mesh().bounding_box[1];		 
+		static double yU = microenvironment_i()->get_mesh().bounding_box[4]; 
 
-		static double zL = get_microenvironment_i()->get_mesh().bounding_box[2];		 
-		static double zU = get_microenvironment_i()->get_mesh().bounding_box[5]; 
+		static double zL = microenvironment_i()->get_mesh().bounding_box[2];		 
+		static double zU = microenvironment_i()->get_mesh().bounding_box[5]; 
 
 		if( new_position[0] < xL || new_position[0] > xU || 
 		    new_position[1] < yL || new_position[1] > yU || 
 			new_position[2] < zL || new_position[2] > zU )
 		{
 			std::cout << "cell fusion at " << new_position << " violates domain bounds" << std::endl; 
-			std::cout << get_microenvironment_i()->get_mesh().bounding_box << std::endl << std::endl; 
+			std::cout << microenvironment_i()->get_mesh().bounding_box << std::endl << std::endl; 
 		}
 		assign_position( new_position );
 		update_voxel_in_container();
@@ -1576,7 +1576,7 @@ void display_cell_definitions( std::ostream& os )
 		os << val << ")" << std::endl 
 			<< "\t\t\talong " 
 			<< pM->chemotaxis_direction() << " * grad(" 
-			<< get_microenvironment_i()->get_density_names()[ pM->chemotaxis_index() ] << ") " << std::endl; 
+			<< microenvironment_i()->get_density_names()[ pM->chemotaxis_index() ] << ") " << std::endl; 
 			
 		// secretion
 		
@@ -1718,8 +1718,8 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 
 	// sync to microenvironment
 	pCD->pMicroenvironment = NULL;
-	if( BioFVM::get_microenvironment_i() != NULL )
-	{ pCD->sync_to_microenvironment(BioFVM::get_microenvironment_i()); }
+	if( BioFVM::microenvironment_i() != NULL )
+	{ pCD->sync_to_microenvironment(BioFVM::microenvironment_i()); }
 	
 	// set the name 
 	pCD->name = cd_node.attribute("name").value();
@@ -1768,7 +1768,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 
 		if( disable_bugfix == false )
 		{
-			int number_of_substrates = get_microenvironment_i()->get_density_names().size(); 
+			int number_of_substrates = microenvironment_i()->get_density_names().size(); 
 			int number_of_cell_defs = cell_definition_indices_by_name.size(); 
 
 			// motility 
@@ -1813,7 +1813,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 	}
 
 	// figure out if this ought to be 2D
-	if( get_microenvironment_i()->simulate_2D() )
+	if( microenvironment_i()->simulate_2D() )
 	{
 		std::cout << "Note: setting cell definition to 2D based on microenvironment domain settings ... "
 		<< std::endl; 
@@ -2445,7 +2445,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 				pMot->restrict_to_2D() = xml_get_my_bool_value( node_mot1 ); 
 			}
 			
-			if( get_microenvironment_i()->simulate_2D() && pMot->restrict_to_2D() == false )
+			if( microenvironment_i()->simulate_2D() && pMot->restrict_to_2D() == false )
 			{
 				std::cout << "Note: Overriding to set cell motility for " << pCD->name << " to 2D based on " 
 						  << "microenvironment domain settings ... " << std::endl; 				
@@ -2465,7 +2465,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 				// search for the right chemo index 
 				
 				std::string substrate_name = xml_get_string_value( node_mot1 , "substrate" ); 
-				pMot->chemotaxis_index() = get_microenvironment_i()->find_density_index( substrate_name ); 
+				pMot->chemotaxis_index() = microenvironment_i()->find_density_index( substrate_name ); 
 				if( pMot->chemotaxis_index() < 0)
 				{
 					std::cout << __FUNCTION__ << ": Error: parsing phenotype:motility:options:chemotaxis:  invalid substrate" << std::endl; 
@@ -2473,7 +2473,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 					exit(-1); 
 				}
 				
-				std::string actual_name = get_microenvironment_i()->get_density_names()[ pMot->chemotaxis_index() ]; 
+				std::string actual_name = microenvironment_i()->get_density_names()[ pMot->chemotaxis_index() ]; 
 				
 				// error check 
 				if( std::strcmp( substrate_name.c_str() , actual_name.c_str() ) != 0 )
@@ -2520,10 +2520,10 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 					while( node_cs )
 					{
 						std::string substrate_name = node_cs.attribute( "substrate").value(); 
-						int index = get_microenvironment_i()->find_density_index( substrate_name ); 
+						int index = microenvironment_i()->find_density_index( substrate_name ); 
 						std::string actual_name = ""; 
 						if( index > -1 )
-						{ actual_name = get_microenvironment_i()->get_density_names()[ index ]; }
+						{ actual_name = microenvironment_i()->get_density_names()[ index ]; }
 			
 						// error check 
 						if( std::strcmp( substrate_name.c_str() , actual_name.c_str() ) != 0 )						
@@ -2556,35 +2556,35 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 		{
 			std::cout << "Cells of type " << pCD->name << " use standard chemotaxis: " << std::endl 
 			<< "\t d_bias (before normalization) = " << pMot->chemotaxis_direction() << " * grad(" 
-			<< get_microenvironment_i()->get_density_names()[pMot->chemotaxis_index()] << ")" << std::endl; 
+			<< microenvironment_i()->get_density_names()[pMot->chemotaxis_index()] << ")" << std::endl; 
 		}
 
 		if( pCD->functions.update_migration_bias == advanced_chemotaxis_function && pMot->is_motile() == true )
 		{
-			int number_of_substrates = get_microenvironment_i()->get_density_names().size(); 
+			int number_of_substrates = microenvironment_i()->get_density_names().size(); 
 
 			std::cout << "Cells of type " << pCD->name << " use advanced chemotaxis: " << std::endl 
 			<< "\t d_bias (before normalization) = " 
-			<< pMot->chemotactic_sensitivities()[0] << " * grad(" << get_microenvironment_i()->get_density_names()[0] << ")"; 
+			<< pMot->chemotactic_sensitivities()[0] << " * grad(" << microenvironment_i()->get_density_names()[0] << ")"; 
 
 			for( int n=1; n < number_of_substrates; n++ )
-			{ std::cout << " + " << pMot->chemotactic_sensitivities()[n] << " * grad(" << get_microenvironment_i()->get_density_names()[n] << ")"; }
+			{ std::cout << " + " << pMot->chemotactic_sensitivities()[n] << " * grad(" << microenvironment_i()->get_density_names()[n] << ")"; }
 			std::cout << std::endl; 
 		}		
 
 		if( pCD->functions.update_migration_bias == advanced_chemotaxis_function_normalized && pMot->is_motile() == true )
 		{
-			int number_of_substrates = get_microenvironment_i()->get_density_names().size(); 
+			int number_of_substrates = microenvironment_i()->get_density_names().size(); 
 
 			std::cout << "Cells of type " << pCD->name << " use normalized advanced chemotaxis: " << std::endl 
 			<< "\t d_bias (before normalization) = " 
-			<< pMot->chemotactic_sensitivities()[0] << " * grad(" << get_microenvironment_i()->get_density_names()[0] << ")" 
-			<< " / ||grad(" << get_microenvironment_i()->get_density_names()[0] << ")||"; 
+			<< pMot->chemotactic_sensitivities()[0] << " * grad(" << microenvironment_i()->get_density_names()[0] << ")" 
+			<< " / ||grad(" << microenvironment_i()->get_density_names()[0] << ")||"; 
 
 			for( int n=1; n < number_of_substrates; n++ )
 			{
-				std::cout << " + " << pMot->chemotactic_sensitivities()[n] << " * grad(" << get_microenvironment_i()->get_density_names()[n] << ")"
-				<< " / ||grad(" << get_microenvironment_i()->get_density_names()[n] << ")||"; 
+				std::cout << " + " << pMot->chemotactic_sensitivities()[n] << " * grad(" << microenvironment_i()->get_density_names()[n] << ")"
+				<< " / ||grad(" << microenvironment_i()->get_density_names()[n] << ")||"; 
 			}
 			std::cout << std::endl; 
 		}		
@@ -2605,8 +2605,8 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 			// which substrate? 
 			
 			std::string substrate_name = node_sec.attribute( "name").value(); 
-			int index = get_microenvironment_i()->find_density_index( substrate_name ); 
-			std::string actual_name = get_microenvironment_i()->get_density_names()[ index ]; 
+			int index = microenvironment_i()->find_density_index( substrate_name ); 
+			std::string actual_name = microenvironment_i()->get_density_names()[ index ]; 
 			
 			// error check 
 			if( std::strcmp( substrate_name.c_str() , actual_name.c_str() ) != 0 )
