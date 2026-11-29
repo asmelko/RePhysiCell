@@ -113,6 +113,9 @@ public:
 
 };
 
+/** @brief Convenience accessor for the mechanics environment. */
+Mechanics_Environment_Interface* mechanics_environment_i();
+
 } // namespace PhysiCell
 
 #endif // __PhysiCell_mechanics_environment_interface_h__

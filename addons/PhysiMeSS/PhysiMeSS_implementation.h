@@ -1,8 +1,8 @@
 #ifndef __PhysiMeSS_implementation_h__
 #define __PhysiMeSS_implementation_h__
 
-#include "../../core_interface/PhysiCell_core_implementation.h"
-#include "../../core_interface/PhysiCell_legacy_core_entity.h"
+#include "../../core/PhysiCell_legacy_core_implementation.h"
+#include "../../core/PhysiCell_legacy_core_entity.h"
 #include "PhysiMeSS_agent.h"
 
 #include <memory>

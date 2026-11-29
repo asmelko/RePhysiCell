@@ -296,7 +296,7 @@ void contact_function( Cell* pMe, Phenotype& phenoMe , Cell* pOther, Phenotype& 
 		pMe->custom_data["cell_contact"] += perc_distance;
 			}
 	else {
-		get_mechanics_environment_i()->detach_cells_as_spring(pMe, pOther);
+		mechanics_environment_i()->detach_cells_as_spring(pMe, pOther);
 	}
 
 	return; 

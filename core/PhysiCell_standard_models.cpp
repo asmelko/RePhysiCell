@@ -622,12 +622,12 @@ void basic_volume_model( Cell* pCell, Phenotype& phenotype, double dt )
 
 void standard_add_basement_membrane_interactions( Cell* pCell, Phenotype& phenotype, double dt )
 {
-	get_mechanics_environment_i()->standard_add_basement_membrane_interactions( pCell, dt );
+	mechanics_environment_i()->standard_add_basement_membrane_interactions( pCell, dt );
 }
 
 void standard_domain_edge_avoidance_interactions( Cell* pCell, Phenotype& phenotype, double dt )
 {
-	get_mechanics_environment_i()->standard_domain_edge_avoidance_interactions( pCell, dt );
+	mechanics_environment_i()->standard_domain_edge_avoidance_interactions( pCell, dt );
 }
 
 void empty_function( Cell* pCell, Phenotype& phenotype, double dt )
@@ -832,26 +832,26 @@ void update_cell_and_death_parameters_O2_based( Cell* pCell, Phenotype& phenotyp
 
 void chemotaxis_function( Cell* pCell, Phenotype& phenotype , double dt )
 {
-	get_mechanics_environment_i()->chemotaxis_function( pCell, dt);
+	mechanics_environment_i()->chemotaxis_function( pCell, dt);
 }
 
 void advanced_chemotaxis_function_normalized( Cell* pCell, Phenotype& phenotype , double dt )
 {
-	get_mechanics_environment_i()->advanced_chemotaxis_function_normalized( pCell, dt);
+	mechanics_environment_i()->advanced_chemotaxis_function_normalized( pCell, dt);
 }	
 
 void advanced_chemotaxis_function( Cell* pCell, Phenotype& phenotype , double dt )
 {
-	get_mechanics_environment_i()->advanced_chemotaxis_function( pCell, dt);
+	mechanics_environment_i()->advanced_chemotaxis_function( pCell, dt);
 }
 
 void standard_elastic_contact_function( Cell* pC1, Phenotype& p1, Cell* pC2, Phenotype& p2 , double dt )
 {
-	get_mechanics_environment_i()->standard_elastic_contact_function( pC1, pC2, dt);
+	mechanics_environment_i()->standard_elastic_contact_function( pC1, pC2, dt);
 }
 void standard_elastic_contact_function_confluent_rest_length( Cell* pC1, Phenotype& p1, Cell* pC2, Phenotype& p2 , double dt )
 {
-	get_mechanics_environment_i()->standard_elastic_contact_function_confluent_rest_length( pC1, pC2, dt);
+	mechanics_environment_i()->standard_elastic_contact_function_confluent_rest_length( pC1, pC2, dt);
 }
 
 void evaluate_interactions( Cell* pCell, Phenotype& phenotype, double dt )
@@ -870,7 +870,7 @@ void evaluate_interactions( Cell* pCell, Phenotype& phenotype, double dt )
 
 double distance_to_domain_edge(Cell* pCell, Phenotype& phenotype, double dummy)
 {
-	return get_mechanics_environment_i()->distance_to_domain_edge(pCell);
+	return mechanics_environment_i()->distance_to_domain_edge(pCell);
 }
 
 void standard_cell_cell_interactions( Cell* pCell, Phenotype& phenotype, double dt )
@@ -964,7 +964,7 @@ void standard_cell_cell_interactions( Cell* pCell, Phenotype& phenotype, double 
 					<< "attack damage rate: " << pCell->phenotype.cell_interactions.attack_damage_rate <<  std::endl; 
 					*/
 					// spring-link these cells 
-					get_mechanics_environment_i()->attach_cells_as_spring(pCell,pTarget, true); 
+					mechanics_environment_i()->attach_cells_as_spring(pCell,pTarget, true); 
 				} 
 			}
 
@@ -1031,7 +1031,7 @@ void standard_cell_cell_interactions( Cell* pCell, Phenotype& phenotype, double 
 				<< "damage delivered: " << pCell->phenotype.cell_interactions.total_damage_delivered << std::endl; 
 				*/
 
-				get_mechanics_environment_i()->detach_cells_as_spring(pCell,pTarget); 
+				mechanics_environment_i()->detach_cells_as_spring(pCell,pTarget); 
 
 				pCell->phenotype.cell_interactions.pAttackTarget = NULL; 
 			} 
@@ -1153,7 +1153,7 @@ void dynamic_attachments( Cell* pCell , Phenotype& phenotype, double dt )
 
 void dynamic_spring_attachments( Cell* pCell , Phenotype& phenotype, double dt )
 {
-	get_mechanics_environment_i()->dynamic_spring_attachments( pCell, dt);
+	mechanics_environment_i()->dynamic_spring_attachments( pCell, dt);
 }
 	
 };

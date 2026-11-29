@@ -992,7 +992,7 @@ void delete_cell( Cell* pDelete )
 }
 std::vector<Cell*> Cell::cells_in_my_container( void )
 {
-	auto pimpl_vec = get_mechanics_environment_i()->agents_in_my_container(this);
+	auto pimpl_vec = mechanics_environment_i()->agents_in_my_container(this);
 	std::vector<Cell*> result;
 	result.reserve(pimpl_vec.size());
 	for(auto* p : pimpl_vec) result.push_back(static_cast<Cell*>(p));
@@ -1001,7 +1001,7 @@ std::vector<Cell*> Cell::cells_in_my_container( void )
 
 std::vector<Cell*> Cell::nearby_cells( void )
 {
-	auto pimpl_vec = get_mechanics_environment_i()->nearby_agents(this);
+	auto pimpl_vec = mechanics_environment_i()->nearby_agents(this);
 	std::vector<Cell*> result;
 	result.reserve(pimpl_vec.size());
 	for(auto* p : pimpl_vec) result.push_back(static_cast<Cell*>(p));
@@ -1010,7 +1010,7 @@ std::vector<Cell*> Cell::nearby_cells( void )
 
 std::vector<Cell*> Cell::nearby_interacting_cells( void )
 {
-	auto pimpl_vec = get_mechanics_environment_i()->nearby_interacting_agents(this);
+	auto pimpl_vec = mechanics_environment_i()->nearby_interacting_agents(this);
 	std::vector<Cell*> result;
 	result.reserve(pimpl_vec.size());
 	for(auto* p : pimpl_vec) result.push_back(static_cast<Cell*>(p));

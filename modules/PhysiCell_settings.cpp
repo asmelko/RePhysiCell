@@ -74,7 +74,7 @@
 #include <sys/stat.h>
 #include "./PhysiCell_settings.h"
 #include "../core/PhysiCell_cell.h"
-#include "../core_interface/PhysiCell_core_implementation.h"
+#include "../core/PhysiCell_legacy_core_implementation.h"
 
 using namespace BioFVM; 
 

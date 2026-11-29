@@ -4,7 +4,7 @@
 #include <memory>
 #include <vector>
 
-#include "PhysiCell_core_entity_interface.h"
+#include "../core_interface/PhysiCell_core_entity_interface.h"
 #include "../BioFVM/BioFVM_basic_agent.h"
 #include "../mechanics/PhysiCell_mechanics_agent.h"
 

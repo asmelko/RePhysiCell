@@ -79,7 +79,7 @@ namespace PhysiCell{
 
 std::vector<Cell*> *all_cells;
 
-Cell_Container::Cell_Container() : mechanics_env_(*get_mechanics_environment_i())
+Cell_Container::Cell_Container() : mechanics_env_(*mechanics_environment_i())
 {
 	all_cells = PhysiCell::CoreImplementation::get_instance()->get_all_cells();
 	boundary_condition_for_pushed_out_agents= PhysiCell_constants::default_boundary_condition_for_pushed_out_agents;
@@ -233,7 +233,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		
 		// update velocities 
 		
-		get_mechanics_environment_i()->compute_velocities(time_since_last_mechanics);
+		mechanics_environment_i()->compute_velocities(time_since_last_mechanics);
 
 
 		// new March 2023: 
@@ -241,7 +241,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 
 		if( PhysiCell_settings.disable_automated_spring_adhesions == false )
 		{
-			get_mechanics_environment_i()->compute_spring_attachments(time_since_last_mechanics);
+			mechanics_environment_i()->compute_spring_attachments(time_since_last_mechanics);
 		}
 
 		// new March 2022: 
@@ -268,10 +268,10 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		}
 		
 		// update positions 
-		get_mechanics_environment_i()->update_positions(time_since_last_mechanics);
+		mechanics_environment_i()->update_positions(time_since_last_mechanics);
 		
 		// Update cell indices in the container
-		get_mechanics_environment_i()->update_container();
+		mechanics_environment_i()->update_container();
 		microenvironment_i()->update_container();
 
 		last_mechanics_time=t;

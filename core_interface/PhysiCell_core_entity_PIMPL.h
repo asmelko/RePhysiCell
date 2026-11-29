@@ -21,8 +21,14 @@ protected:
 
 public:
 	CoreEntityPIMPL() = default;
-	explicit CoreEntityPIMPL(CoreEntity* core_entity);
-	virtual ~CoreEntityPIMPL();
+	explicit CoreEntityPIMPL(CoreEntity* core_entity)
+		: pImpl(core_entity)
+	{}
+
+	virtual ~CoreEntityPIMPL()
+	{
+		delete pImpl;
+	}
 
 	CoreEntityPIMPL(const CoreEntityPIMPL&) = delete;
 	CoreEntityPIMPL& operator=(const CoreEntityPIMPL&) = delete;
