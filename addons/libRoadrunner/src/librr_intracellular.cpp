@@ -3,8 +3,6 @@
 #include <sstream>
 #include <iostream>
 
-#include "../../../BioFVM/BioFVM_microenvironment_interface.h"
-
 RoadRunnerIntracellular::RoadRunnerIntracellular() : Intracellular()
 {
 	intracellular_type = "sbml";

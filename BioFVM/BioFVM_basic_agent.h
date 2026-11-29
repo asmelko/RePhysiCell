@@ -69,9 +69,6 @@ class Basic_Agent final : public Basic_Agent_Interface
 	double volume;
 	bool volume_is_changed;
 	int current_voxel_index;
-
-	// The vector must outlive the agent and retain at least three coordinates.
-	std::vector<double>& position;
 	
  protected:
 	std::vector<double> cell_source_sink_solver_temp1;
@@ -116,6 +113,7 @@ class Basic_Agent final : public Basic_Agent_Interface
 	bool assign_position(double x, double y, double z);
 	bool assign_position(std::vector<double> new_position);
 
+	std::vector<double>& position;
 	void update_position( double dt );
 	
 	// Activity status

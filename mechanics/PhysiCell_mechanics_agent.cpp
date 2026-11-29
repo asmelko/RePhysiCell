@@ -102,7 +102,7 @@ bool Mechanics_Agent::assign_position(double x, double y, double z)
 	{ position[2] = z; }
 	
 	// update current_mechanics_voxel_index
-	current_mechanics_voxel_index_= get_mechanics_environment().mechanics_mesh.nearest_voxel_index( position.data() );
+	current_mechanics_voxel_index_= get_mechanics_environment().mechanics_mesh.nearest_voxel_index( position );
 
     // Since it is most likely our first position, we update the max_cell_interactive_distance_in_voxel
 	// which was not initialized at cell creation
@@ -169,7 +169,7 @@ void Mechanics_Agent::update_position( double dt )
 	velocity_[0]=0; velocity_[1]=0; velocity_[2]=0;
 	if(get_mechanics_environment().mechanics_mesh.is_position_valid(position[0],position[1],position[2]))
 	{
-		updated_current_mechanics_voxel_index=get_mechanics_environment().mechanics_mesh.nearest_voxel_index( position.data() );
+		updated_current_mechanics_voxel_index=get_mechanics_environment().mechanics_mesh.nearest_voxel_index( position );
 	}
 	else
 	{
