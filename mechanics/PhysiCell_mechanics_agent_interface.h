@@ -101,12 +101,7 @@ public:
 	virtual double& relative_detachment_distance() = 0; 
 	virtual double& maximum_attachment_rate() = 0; 
 
-
-
-
-
 	virtual int current_mechanics_voxel_index() = 0;
-
 
 	virtual void remove_self_from_all_neighbors( void ) = 0; 
 	virtual void remove_all_spring_attachments( void ) = 0; // done 

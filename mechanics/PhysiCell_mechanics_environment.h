@@ -91,7 +91,6 @@ public:
 
 	int find_escaping_face_index(Mechanics_Agent* agent);
 
-
 	void attach_cells_as_spring( CoreEntityPIMPL* pCell_1, CoreEntityPIMPL* pCell_2, bool attacking_spring ) override;
 	void attach_cells_as_spring( Mechanics_Agent* pCell_1, Mechanics_Agent* pCell_2, bool attacking_spring );
 	void detach_cells_as_spring( CoreEntityPIMPL* pCell_1 , CoreEntityPIMPL* pCell_2 ) override;
@@ -121,7 +120,6 @@ public:
 	std::vector<CoreEntityPIMPL*> agents_in_my_container( Mechanics_Agent* pCell );
 	std::vector<CoreEntityPIMPL*> nearby_agents( Mechanics_Agent* pCell );
 	std::vector<CoreEntityPIMPL*> nearby_interacting_agents( Mechanics_Agent* pCell );
-
 };
 
 extern mechanics_environment mech_environment; // global instance of the mechanics environment

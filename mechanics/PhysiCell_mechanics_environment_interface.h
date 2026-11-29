@@ -99,9 +99,6 @@ public:
 	virtual void remove_agent(CoreEntityPIMPL* agent) = 0;
 	virtual bool contain_any_cell(int voxel_index) = 0;
 
-
-
-
 	virtual void attach_cells_as_spring( CoreEntityPIMPL* pCell_1, CoreEntityPIMPL* pCell_2, bool attacking_spring = false ) = 0;
 	virtual void detach_cells_as_spring( CoreEntityPIMPL* pCell_1 , CoreEntityPIMPL* pCell_2 ) = 0;
 

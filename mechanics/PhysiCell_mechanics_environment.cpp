@@ -489,7 +489,4 @@ std::vector<CoreEntityPIMPL*> mechanics_environment::nearby_interacting_agents( 
 	return result;
 }
 
-
-
-
 } // namespace PhysiCell

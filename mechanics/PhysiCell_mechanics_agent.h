@@ -159,8 +159,6 @@ public:
 	std::vector<std::pair<CoreEntityPIMPL*, bool>>& springs() override
 	{ return spring_attachments; }
 	
-	
-	
 	double& relative_maximum_attachment_distance() override
 	{ return mechanics_data.relative_maximum_attachment_distance; }
 
@@ -172,8 +170,6 @@ public:
 
 	Mechanics_Agent(Cell* pCell, std::vector<double>& position);
 
-private:
-
 public:
 	// The vector must outlive the agent and retain at least three coordinates.
 	std::vector<double>& position;
@@ -181,7 +177,6 @@ public:
 	CoreEntityPIMPL* pOwner = nullptr;
 
 	Mechanics_Functions functions;
-
 
 	bool is_out_of_domain_ = false;
 	int current_mechanics_voxel_index_ = -1;
@@ -193,7 +188,7 @@ public:
 	bool assign_position(const std::vector<double>& new_position) override;
 	bool assign_position(double, double, double) override;
 
-		// mechanics 
+	// mechanics 
 	void update_position( double dt ); //
 	std::vector<double> displacement = {0.0, 0.0, 0.0}; // this should be moved to state, or made private  
 
@@ -205,7 +200,6 @@ public:
 	void detach_cell_as_spring( Mechanics_Agent* pRemoveMe ); // done 
 	void remove_all_spring_attachments( void ) override; // done 
 
-	
 	bool& is_out_of_domain() override
 	{ return is_out_of_domain_; }
 };
