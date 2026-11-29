@@ -2,7 +2,8 @@
 #include "PhysiMeSS_environment.h"
 #include "PhysiMeSS_cell.h"
 #include "PhysiMeSS_fibre.h"
-#include "../../core_interface/PhysiCell_legacy_core_entity.h"
+#include <stdexcept>
+#include <typeinfo>
 
 using namespace PhysiCell;
 
@@ -22,9 +23,25 @@ Mechanics_Environment_Interface* PhysiMeSS_core_implementation::get_mechanics_en
     return &physimess_environment;
 }
 
-CoreEntity* PhysiMeSS_core_implementation::create_core_entity(Cell* pCell)
+PhysiMeSS_CoreEntity::PhysiMeSS_CoreEntity(Cell* cell, const PhysiMeSS_CoreEntity_Parameters& parameters)
+    : LegacyCoreEntity(DeferMechanicsInitialization{})
 {
-    // the actual agent type is allocated in the Cell subclass (PhysiMeSS_Cell or PhysiMeSS_Fibre) constructor
-    // lets just allocate a generic PhysiMeSS_Agent here to satisfy the interface
-    return new LegacyCoreEntity(std::make_unique<PhysiMeSS_Agent>(pCell));
+    if (!parameters.mechanics_factory)
+    {
+        throw std::invalid_argument("PhysiMeSS core entity requires a mechanics factory");
+    }
+    set_mechanics_agent(parameters.mechanics_factory(cell, position_vector()));
+}
+
+CoreEntity* PhysiMeSS_core_implementation::create_core_entity(Cell* pCell, const CoreEntityParameters& parameters)
+{
+    if (const auto* physimess_parameters = dynamic_cast<const PhysiMeSS_CoreEntity_Parameters*>(&parameters))
+    {
+        return new PhysiMeSS_CoreEntity(pCell, *physimess_parameters);
+    }
+    if (typeid(parameters) == typeid(CoreEntityParameters))
+    {
+        return new PhysiMeSS_CoreEntity(pCell, PhysiMeSS_CoreEntity_Parameters());
+    }
+    throw std::invalid_argument("PhysiMeSS core does not support these core entity parameters");
 }

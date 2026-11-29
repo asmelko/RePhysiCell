@@ -10,14 +10,30 @@ namespace PhysiCell
 {
 
 /**
+ * @brief Construction options for a core entity.
+ *
+ * Implementations can derive from this type to supply their own options.
+ * Parameters are used only during construction and are not retained.
+ */
+struct CoreEntityParameters
+{
+    virtual ~CoreEntityParameters() = default;
+};
+
+/**
  * @brief Everything a simulation core provides for a single cell: the BioFVM agent,
  * the mechanics agent and the single source of truth for the cell's position.
  */
 class CoreEntity :  public BioFVM::Basic_Agent_Interface, public Mechanics_Agent_Interface
 {
 public:
-    /// The single source of truth for the position of the entity, see Basic_Agent_Interface::position().
-    double* position() override = 0;
+    /**
+     * @brief Pointer to the entity's 3 position coordinates {x, y, z}.
+     *
+     * The storage is owned by the implementation and may be relocated when agents
+     * are added or removed, so the pointer must not be kept across those operations.
+     */
+    virtual double* position() = 0;
 
     /**
      * @brief The object implementing the mechanics interface, for implementation-specific downcasts.

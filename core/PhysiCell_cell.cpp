@@ -356,7 +356,11 @@ void Cell::advance_bundled_phenotype_functions( double dt_ )
 	return; 
 }
 
-Cell::Cell() : CoreEntityPIMPL(CoreImplementation::get_instance()->create_core_entity(this))
+Cell::Cell() : Cell(CoreEntityParameters())
+{}
+
+Cell::Cell(const CoreEntityParameters& core_parameters)
+	: CoreEntityPIMPL(CoreImplementation::get_instance()->create_core_entity(this, core_parameters))
 {
 	// use the cell defaults; 
 	

@@ -20,7 +20,7 @@ class PhysiMeSS_CellAgent : public PhysiMeSS_Agent
     int stuck_counter;
     int unstuck_counter;
 
-    explicit PhysiMeSS_CellAgent(PhysiCell::Cell* pCell);
+    PhysiMeSS_CellAgent(PhysiCell::Cell* pCell, std::vector<double>& position);
     virtual ~PhysiMeSS_CellAgent() = default;
 
     bool is_fibre() const override { return false; }
@@ -38,7 +38,7 @@ class PhysiMeSS_CellAgent : public PhysiMeSS_Agent
 /**
  * @brief Thin wrapper for PhysiMeSS cells.
  *
- * A PhysiCell::Cell subclass that swaps its mechanics pImpl to PhysiMeSS_CellAgent,
+ * A PhysiCell::Cell subclass constructed with a PhysiMeSS_CellAgent,
  * providing access to extended PhysiMeSS neighbor lists and multi-voxel tracking.
  */
 class PhysiMeSS_Cell : public PhysiCell::Cell

@@ -30,7 +30,7 @@ public:
     int X_crosslink_count;
     int fail_count;
 
-    explicit PhysiMeSS_FibreAgent(PhysiCell::Cell* pCell);
+    PhysiMeSS_FibreAgent(PhysiCell::Cell* pCell, std::vector<double>& position);
     virtual ~PhysiMeSS_FibreAgent() {};
     void assign_fibre_orientation() ;
 
@@ -52,7 +52,7 @@ public:
 /**
  * @brief Thin wrapper for PhysiMeSS fibres.
  *
- * A PhysiCell::Cell subclass that swaps its mechanics pImpl to PhysiMeSS_FibreAgent,
+ * A PhysiCell::Cell subclass constructed with a PhysiMeSS_FibreAgent,
  * providing access to extended PhysiMeSS neighbor lists and multi-voxel fibre tracking.
  */
 class PhysiMeSS_Fibre : public PhysiCell::Cell

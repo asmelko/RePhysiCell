@@ -193,6 +193,7 @@ class Cell : public CoreEntityPIMPL
 	void die( void ); 
 	void step(double dt);
 	Cell();
+	explicit Cell(const CoreEntityParameters& core_parameters);
 	
 	virtual ~Cell(); 
 

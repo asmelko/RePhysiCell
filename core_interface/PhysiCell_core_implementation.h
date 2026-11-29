@@ -30,7 +30,8 @@ public:
 	virtual Mechanics_Environment_Interface* get_mechanics_environment() = 0;
 
 	/** @brief Create the core entity backing a new cell; the cell takes ownership. */
-	virtual CoreEntity* create_core_entity(Cell* pCell) = 0;
+	virtual CoreEntity* create_core_entity(Cell* pCell,
+		const CoreEntityParameters& parameters = CoreEntityParameters()) = 0;
 
 	/** @brief Return the implementation-owned list of all cells. */
 	virtual std::vector<Cell*>* get_all_cells() = 0;
@@ -48,7 +49,8 @@ class LegacyCoreImplementation : public CoreImplementation
 public:
 	BioFVM::Microenvironment_Interface* get_microenvironment() override;
 	Mechanics_Environment_Interface* get_mechanics_environment() override;
-	CoreEntity* create_core_entity(Cell* pCell) override;
+	CoreEntity* create_core_entity(Cell* pCell,
+		const CoreEntityParameters& parameters = CoreEntityParameters()) override;
 	std::vector<Cell*>* get_all_cells() override;
 
 private:

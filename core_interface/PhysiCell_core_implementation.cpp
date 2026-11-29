@@ -7,6 +7,9 @@
 #include "PhysiCell_legacy_core_entity.h"
 #include "../mechanics/PhysiCell_mechanics_environment.h"
 
+#include <stdexcept>
+#include <typeinfo>
+
 namespace PhysiCell {
 
 CoreImplementation* CoreImplementation::instance_ = nullptr;
@@ -31,8 +34,12 @@ Mechanics_Environment_Interface* LegacyCoreImplementation::get_mechanics_environ
 	return &mech_environment;
 }
 
-CoreEntity* LegacyCoreImplementation::create_core_entity(Cell* pCell)
+CoreEntity* LegacyCoreImplementation::create_core_entity(Cell* pCell, const CoreEntityParameters& parameters)
 {
+	if (typeid(parameters) != typeid(CoreEntityParameters))
+	{
+		throw std::invalid_argument("Legacy core does not support these core entity parameters");
+	}
 	return new LegacyCoreEntity(pCell);
 }
 
