@@ -601,19 +601,6 @@ class Secretion
 	double& net_export_rate( std::string name );  	
 };
 
-class Molecular_Data
-{
- public:
-	std::vector<double> internalized_total_substrates;
-	std::vector<double> fraction_released_at_death;
-	std::vector<double> fraction_transferred_when_ingested;
-
-	Molecular_Data();
-
-	void sync_to_current_microenvironment( void );
-	void sync_to_microenvironment( Microenvironment_Interface* pNew_Microenvironment );
-};
-
 class Cell_Functions
 {
  private:
@@ -674,6 +661,19 @@ class Bools
 		bool& operator[]( std::string name ); 
 		
 		Bools(); 
+};
+
+class Molecular_Data
+{
+ public:
+	std::vector<double> internalized_total_substrates;
+	std::vector<double> fraction_released_at_death;
+	std::vector<double> fraction_transferred_when_ingested;
+
+	Molecular_Data();
+
+	void sync_to_current_microenvironment( void );
+	void sync_to_microenvironment( Microenvironment_Interface* pNew_Microenvironment );
 };
 
 class Molecular
