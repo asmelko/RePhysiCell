@@ -8,6 +8,7 @@
 
 #include "PhysiCell_mechanics_functions.h"
 
+#include <algorithm>
 #include <stdexcept>
 
 using namespace BioFVM;

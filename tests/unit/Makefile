@@ -37,7 +37,7 @@ PhysiCell_unit_test_OBJECTS := test_custom_vars1.o
 pugixml_OBJECTS := $(DIR)/pugixml.o
 
 PhysiCell_OBJECTS := $(BioFVM_OBJECTS)  $(pugixml_OBJECTS) $(PhysiCell_core_OBJECTS) $(PhysiCell_module_OBJECTS)
-ALL_OBJECTS := $(PhysiCell_OBJECTS) $(PhysiCell_custom_module_OBJECTS)
+ALL_OBJECTS := $(PhysiCell_OBJECTS) $(PhysiCell_custom_module_OBJECTS) $(Mechanics_OBJECTS)
 
 #compile the project 
 	

@@ -52,12 +52,15 @@ DEPFLAGS := -MMD -MP
 COMPILE_COMMAND := $(CC) $(CFLAGS) $(DEPFLAGS)
 
 BioFVM_OBJECTS := BioFVM_vector.o BioFVM_mesh.o BioFVM_microenvironment.o BioFVM_solvers.o BioFVM_matlab.o \
-BioFVM_utilities.o BioFVM_basic_agent.o BioFVM_MultiCellDS.o BioFVM_agent_container.o \
-BioFVM_implementation.o BioFVM_legacy_implementation.o BioFVM_basic_agent_PIMPL.o
+BioFVM_utilities.o BioFVM_basic_agent.o BioFVM_MultiCellDS.o BioFVM_agent_container.o
+
+Mechanics_OBJECTS := PhysiCell_mechanics_agent.o PhysiCell_mechanics_environment.o PhysiCell_mechanics_functions.o \
+PhysiCell_mechanics_standard_models.o
 
 PhysiCell_core_OBJECTS := PhysiCell_phenotype.o PhysiCell_cell_container.o PhysiCell_standard_models.o \
 PhysiCell_cell.o PhysiCell_custom.o PhysiCell_utilities.o PhysiCell_constants.o PhysiCell_basic_signaling.o \
-PhysiCell_signal_behavior.o PhysiCell_rules.o
+PhysiCell_signal_behavior.o PhysiCell_rules.o PhysiCell_core_implementation.o PhysiCell_legacy_core_implementation.o \
+PhysiCell_legacy_core_entity.o
 
 PhysiCell_module_OBJECTS := PhysiCell_SVG.o PhysiCell_pathology.o PhysiCell_MultiCellDS.o PhysiCell_various_outputs.o \
 PhysiCell_pugixml.o PhysiCell_settings.o PhysiCell_geometry.o
@@ -69,7 +72,7 @@ PhysiCell_custom_module_OBJECTS := cancer_immune_3D.o
 pugixml_OBJECTS := pugixml.o
 
 PhysiCell_OBJECTS := $(BioFVM_OBJECTS)  $(pugixml_OBJECTS) $(PhysiCell_core_OBJECTS) $(PhysiCell_module_OBJECTS)
-ALL_OBJECTS := $(PhysiCell_OBJECTS) $(PhysiCell_custom_module_OBJECTS)
+ALL_OBJECTS := $(PhysiCell_OBJECTS) $(PhysiCell_custom_module_OBJECTS) $(Mechanics_OBJECTS)
 	
 all: main.cpp $(ALL_OBJECTS)
 	$(COMPILE_COMMAND) -o $(PROGRAM_NAME) $(ALL_OBJECTS) main.cpp 
@@ -102,6 +105,15 @@ PhysiCell_utilities.o: ./core/PhysiCell_utilities.cpp
 	
 PhysiCell_custom.o: ./core/PhysiCell_custom.cpp
 	$(COMPILE_COMMAND) -c ./core/PhysiCell_custom.cpp 
+
+PhysiCell_core_implementation.o: ./core_interface/PhysiCell_core_implementation.cpp
+	$(COMPILE_COMMAND) -c ./core_interface/PhysiCell_core_implementation.cpp
+
+PhysiCell_legacy_core_implementation.o: ./core/PhysiCell_legacy_core_implementation.cpp
+	$(COMPILE_COMMAND) -c ./core/PhysiCell_legacy_core_implementation.cpp 
+
+PhysiCell_legacy_core_entity.o: ./core/PhysiCell_legacy_core_entity.cpp
+	$(COMPILE_COMMAND) -c ./core/PhysiCell_legacy_core_entity.cpp 
 	
 PhysiCell_constants.o: ./core/PhysiCell_constants.cpp
 	$(COMPILE_COMMAND) -c ./core/PhysiCell_constants.cpp 
@@ -111,6 +123,20 @@ PhysiCell_signal_behavior.o: ./core/PhysiCell_signal_behavior.cpp
 
 PhysiCell_rules.o: ./core/PhysiCell_rules.cpp
 	$(COMPILE_COMMAND) -c ./core/PhysiCell_rules.cpp
+
+# Mechanics components
+
+PhysiCell_mechanics_agent.o: ./mechanics/PhysiCell_mechanics_agent.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_agent.cpp
+
+PhysiCell_mechanics_environment.o: ./mechanics/PhysiCell_mechanics_environment.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_environment.cpp
+
+PhysiCell_mechanics_functions.o: ./mechanics/PhysiCell_mechanics_functions.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_functions.cpp
+
+PhysiCell_mechanics_standard_models.o: ./mechanics/PhysiCell_mechanics_standard_models.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_standard_models.cpp
 	
 # BioFVM core components (needed by PhysiCell)
 	
@@ -119,15 +145,6 @@ BioFVM_vector.o: ./BioFVM/BioFVM_vector.cpp
 
 BioFVM_agent_container.o: ./BioFVM/BioFVM_agent_container.cpp
 	$(COMPILE_COMMAND) -c ./BioFVM/BioFVM_agent_container.cpp 
-
-BioFVM_basic_agent_PIMPL.o: ./BioFVM/BioFVM_basic_agent_PIMPL.cpp
-	$(COMPILE_COMMAND) -c ./BioFVM/BioFVM_basic_agent_PIMPL.cpp
-
-BioFVM_implementation.o: ./BioFVM/BioFVM_implementation.cpp
-	$(COMPILE_COMMAND) -c ./BioFVM/BioFVM_implementation.cpp
-
-BioFVM_legacy_implementation.o: ./BioFVM/BioFVM_legacy_implementation.cpp
-	$(COMPILE_COMMAND) -c ./BioFVM/BioFVM_legacy_implementation.cpp
 
 BioFVM_mesh.o: ./BioFVM/BioFVM_mesh.cpp
 	$(COMPILE_COMMAND) -c ./BioFVM/BioFVM_mesh.cpp 

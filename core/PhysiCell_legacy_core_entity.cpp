@@ -10,11 +10,11 @@ namespace PhysiCell {
 LegacyCoreEntity::LegacyCoreEntity(Cell* pCell)
 	: LegacyCoreEntity(DeferMechanicsInitialization{})
 {
-	set_mechanics_agent(std::make_unique<Mechanics_Agent>(pCell, position_));
+	set_mechanics_agent(std::unique_ptr<Mechanics_Agent>(new Mechanics_Agent(pCell, position_)));
 }
 
 LegacyCoreEntity::LegacyCoreEntity(DeferMechanicsInitialization)
-	: basic_agent_(std::make_unique<BioFVM::Basic_Agent>(position_))
+	: basic_agent_(std::unique_ptr<BioFVM::Basic_Agent>(new BioFVM::Basic_Agent(position_)))
 {}
 
 LegacyCoreEntity::~LegacyCoreEntity() = default;
