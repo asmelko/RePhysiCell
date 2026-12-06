@@ -15,7 +15,16 @@ target_include_directories(${project} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 add_custom_command(
   TARGET ${project}
   POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_directory
-          ${CMAKE_CURRENT_SOURCE_DIR}/config ${CMAKE_CURRENT_BINARY_DIR}/config)
+  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/config
+          ${CMAKE_CURRENT_BINARY_DIR}/config)
+
+if(WIN32)
+  add_custom_command(
+    TARGET ${project}
+    POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_RUNTIME_DLLS:${project}>
+            $<TARGET_FILE_DIR:${project}>
+    COMMAND_EXPAND_LISTS)
+endif()
 
 target_link_libraries(${project} PRIVATE dFBA)
