@@ -74,7 +74,7 @@
 #include <sys/stat.h>
 #include "./PhysiCell_settings.h"
 #include "../core/PhysiCell_cell.h"
-#include "../core/PhysiCell_legacy_core_implementation.h"
+#include "../core/PhysiCell_main_core_implementation.h"
 
 using namespace BioFVM; 
 
@@ -116,7 +116,7 @@ bool load_PhysiCell_config_file( std::string filename )
 
 	if (CoreImplementation::get_instance() == nullptr)
 	{
-		CoreImplementation::set_instance( new LegacyCoreImplementation() );
+		CoreImplementation::set_instance( new MainCoreImplementation() );
 	}
 	
 	if( !microenvironment_i()->setup_microenvironment_from_XML( filename ) )

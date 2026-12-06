@@ -60,8 +60,8 @@ PhysiCell_mechanics_standard_models.o
 
 PhysiCell_core_OBJECTS := PhysiCell_phenotype.o PhysiCell_cell_container.o PhysiCell_standard_models.o \
 PhysiCell_cell.o PhysiCell_custom.o PhysiCell_utilities.o PhysiCell_constants.o PhysiCell_basic_signaling.o \
-PhysiCell_signal_behavior.o PhysiCell_rules.o PhysiCell_core_implementation.o PhysiCell_legacy_core_implementation.o \
-PhysiCell_legacy_core_entity.o
+PhysiCell_signal_behavior.o PhysiCell_rules.o PhysiCell_core_implementation.o PhysiCell_main_core_implementation.o \
+PhysiCell_main_core_entity.o
 
 PhysiCell_module_OBJECTS := PhysiCell_SVG.o PhysiCell_pathology.o PhysiCell_MultiCellDS.o PhysiCell_various_outputs.o \
 PhysiCell_pugixml.o PhysiCell_settings.o PhysiCell_geometry.o
@@ -122,11 +122,11 @@ PhysiCell_custom.o: ./core/PhysiCell_custom.cpp
 PhysiCell_core_implementation.o: ./core_interface/PhysiCell_core_implementation.cpp
 	$(COMPILE_COMMAND) -c ./core_interface/PhysiCell_core_implementation.cpp
 
-PhysiCell_legacy_core_implementation.o: ./core/PhysiCell_legacy_core_implementation.cpp
-	$(COMPILE_COMMAND) -c ./core/PhysiCell_legacy_core_implementation.cpp 
+PhysiCell_main_core_implementation.o: ./core/PhysiCell_main_core_implementation.cpp
+	$(COMPILE_COMMAND) -c ./core/PhysiCell_main_core_implementation.cpp 
 
-PhysiCell_legacy_core_entity.o: ./core/PhysiCell_legacy_core_entity.cpp
-	$(COMPILE_COMMAND) -c ./core/PhysiCell_legacy_core_entity.cpp
+PhysiCell_main_core_entity.o: ./core/PhysiCell_main_core_entity.cpp
+	$(COMPILE_COMMAND) -c ./core/PhysiCell_main_core_entity.cpp
 
 PhysiCell_constants.o: ./core/PhysiCell_constants.cpp
 	$(COMPILE_COMMAND) -c ./core/PhysiCell_constants.cpp 

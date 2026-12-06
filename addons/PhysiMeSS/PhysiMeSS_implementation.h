@@ -1,8 +1,8 @@
 #ifndef __PhysiMeSS_implementation_h__
 #define __PhysiMeSS_implementation_h__
 
-#include "../../core/PhysiCell_legacy_core_implementation.h"
-#include "../../core/PhysiCell_legacy_core_entity.h"
+#include "../../core/PhysiCell_main_core_implementation.h"
+#include "../../core/PhysiCell_main_core_entity.h"
 #include "PhysiMeSS_agent.h"
 
 #include <memory>
@@ -33,7 +33,7 @@ struct PhysiMeSS_CoreEntity_Parameters : PhysiCell::CoreEntityParameters
     MechanicsFactory mechanics_factory;
 };
 
-class PhysiMeSS_CoreEntity : public PhysiCell::LegacyCoreEntity
+class PhysiMeSS_CoreEntity : public PhysiCell::MainCoreEntity
 {
 public:
     PhysiMeSS_CoreEntity(PhysiCell::Cell* cell, const PhysiMeSS_CoreEntity_Parameters& parameters);
@@ -45,7 +45,7 @@ public:
  * Reuses the legacy BioFVM parts and instantiates PhysiMeSS-specific
  * mechanics environment and agent types.
  */
-class PhysiMeSS_core_implementation : public PhysiCell::LegacyCoreImplementation
+class PhysiMeSS_core_implementation : public PhysiCell::MainCoreImplementation
 {
 public:
     static PhysiMeSS_core_implementation* get_instance();

@@ -1,5 +1,5 @@
-#ifndef __PhysiCell_legacy_core_entity_h__
-#define __PhysiCell_legacy_core_entity_h__
+#ifndef __PhysiCell_main_core_entity_h__
+#define __PhysiCell_main_core_entity_h__
 
 #include <memory>
 #include <vector>
@@ -19,7 +19,7 @@ class Cell;
  * Mechanics_Agent, both of which read and write the position held here.
  * Every interface method is forwarded to the respective agent.
  */
-class LegacyCoreEntity : public CoreEntity
+class MainCoreEntity : public CoreEntity
 {
 	std::vector<double> position_ = {0.0, 0.0, 0.0};
 	std::unique_ptr<BioFVM::Basic_Agent> basic_agent_;
@@ -28,11 +28,11 @@ class LegacyCoreEntity : public CoreEntity
 protected:
 	/** Derived constructors must install an agent before using mechanics or completing construction. */
 	struct DeferMechanicsInitialization {};
-	explicit LegacyCoreEntity(DeferMechanicsInitialization);
+	explicit MainCoreEntity(DeferMechanicsInitialization);
 
 public:
-	explicit LegacyCoreEntity(Cell* pCell);
-	~LegacyCoreEntity() override;
+	explicit MainCoreEntity(Cell* pCell);
+	~MainCoreEntity() override;
 
 	double* position() override
 	{ return position_.data(); }
@@ -238,4 +238,4 @@ public:
 
 } // namespace PhysiCell
 
-#endif // __PhysiCell_legacy_core_entity_h__
+#endif // __PhysiCell_main_core_entity_h__

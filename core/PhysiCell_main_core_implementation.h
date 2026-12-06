@@ -1,12 +1,12 @@
-#ifndef __PhysiCell_legacy_core_implementation_h__
-#define __PhysiCell_legacy_core_implementation_h__
+#ifndef __PhysiCell_main_core_implementation_h__
+#define __PhysiCell_main_core_implementation_h__
 
 #include "../core_interface/PhysiCell_core_implementation.h"
 
 namespace PhysiCell {
 
 /** @brief The original (legacy) BioFVM and mechanics implementation. */
-class LegacyCoreImplementation : public CoreImplementation
+class MainCoreImplementation : public CoreImplementation
 {
 public:
 	BioFVM::Microenvironment_Interface* get_microenvironment() override;
@@ -21,4 +21,4 @@ private:
 
 } // namespace PhysiCell
 
-#endif // __PhysiCell_legacy_core_implementation_h__
+#endif // __PhysiCell_main_core_implementation_h__

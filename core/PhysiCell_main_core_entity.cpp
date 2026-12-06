@@ -1,4 +1,4 @@
-#include "PhysiCell_legacy_core_entity.h"
+#include "PhysiCell_main_core_entity.h"
 
 #include "../BioFVM/BioFVM_basic_agent.h"
 #include "../mechanics/PhysiCell_mechanics_agent.h"
@@ -7,24 +7,24 @@
 
 namespace PhysiCell {
 
-LegacyCoreEntity::LegacyCoreEntity(Cell* pCell)
-	: LegacyCoreEntity(DeferMechanicsInitialization{})
+MainCoreEntity::MainCoreEntity(Cell* pCell)
+	: MainCoreEntity(DeferMechanicsInitialization{})
 {
 	set_mechanics_agent(std::unique_ptr<Mechanics_Agent>(new Mechanics_Agent(pCell, position_)));
 }
 
-LegacyCoreEntity::LegacyCoreEntity(DeferMechanicsInitialization)
+MainCoreEntity::MainCoreEntity(DeferMechanicsInitialization)
 	: basic_agent_(std::unique_ptr<BioFVM::Basic_Agent>(new BioFVM::Basic_Agent(position_)))
 {}
 
-LegacyCoreEntity::~LegacyCoreEntity() = default;
+MainCoreEntity::~MainCoreEntity() = default;
 
-Mechanics_Agent_Interface* LegacyCoreEntity::get_mechanics_implementation()
+Mechanics_Agent_Interface* MainCoreEntity::get_mechanics_implementation()
 {
 	return mechanics_agent_.get();
 }
 
-void LegacyCoreEntity::set_mechanics_agent(std::unique_ptr<Mechanics_Agent> mechanics_agent)
+void MainCoreEntity::set_mechanics_agent(std::unique_ptr<Mechanics_Agent> mechanics_agent)
 {
 	if (mechanics_agent_)
 	{

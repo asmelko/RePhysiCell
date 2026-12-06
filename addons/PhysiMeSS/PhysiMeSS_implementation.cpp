@@ -24,7 +24,7 @@ Mechanics_Environment_Interface* PhysiMeSS_core_implementation::get_mechanics_en
 }
 
 PhysiMeSS_CoreEntity::PhysiMeSS_CoreEntity(Cell* cell, const PhysiMeSS_CoreEntity_Parameters& parameters)
-    : LegacyCoreEntity(DeferMechanicsInitialization{})
+    : MainCoreEntity(DeferMechanicsInitialization{})
 {
     if (!parameters.mechanics_factory)
     {
