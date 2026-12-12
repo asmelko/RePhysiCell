@@ -1,6 +1,7 @@
 #ifndef __PhysiCell_mechanics_environment_interface_h__
 #define __PhysiCell_mechanics_environment_interface_h__
 
+#include <cstddef>
 #include <vector>
 #include "../BioFVM/BioFVM_mesh.h"
 #include "PhysiCell_mechanics_agent_interface.h"
@@ -98,6 +99,13 @@ public:
 	virtual void register_agent(CoreEntityPIMPL* agent) = 0;
 	virtual void remove_agent(CoreEntityPIMPL* agent) = 0;
 	virtual bool contain_any_cell(int voxel_index) = 0;
+
+	/** @brief Queue an agent for serial removal; repeated flags are ignored. */
+	virtual void flag_cell_for_removal(CoreEntityPIMPL* agent) = 0;
+	/** @brief Remove queued agents using their current indices and return the count.
+	 * Call serially, after all concurrent flagging has finished.
+	 */
+	virtual std::size_t remove_flagged_cells(void (*delete_cell)(int)) = 0;
 
 	virtual void attach_cells_as_spring( CoreEntityPIMPL* pCell_1, CoreEntityPIMPL* pCell_2, bool attacking_spring = false ) = 0;
 	virtual void detach_cells_as_spring( CoreEntityPIMPL* pCell_1 , CoreEntityPIMPL* pCell_2 ) = 0;

@@ -10,6 +10,7 @@
 
 #include "../core_interface/PhysiCell_core_implementation.h"
 
+#include <algorithm>
 #include <cmath>
 
 using namespace BioFVM;
@@ -242,6 +243,24 @@ bool mechanics_environment::contain_any_cell(int voxel_index)
 {
 	// Let's replace this with clearer statements. 
 	return agent_grid[voxel_index].size() > 0;
+}
+
+void mechanics_environment::flag_cell_for_removal(CoreEntityPIMPL* agent)
+{
+	#pragma omp critical
+	{
+		if( std::find(cells_ready_to_die.begin(), cells_ready_to_die.end(), agent) == cells_ready_to_die.end() )
+		{ cells_ready_to_die.push_back(agent); }
+	}
+}
+
+std::size_t mechanics_environment::remove_flagged_cells(void (*delete_cell)(int))
+{
+	const std::size_t count = cells_ready_to_die.size();
+	for( CoreEntityPIMPL* agent : cells_ready_to_die )
+	{ delete_cell(agent->index()); }
+	cells_ready_to_die.clear();
+	return count;
 }
 
 bool mechanics_environment::is_neighbor_voxel(CoreEntityPIMPL* pCellI, std::vector<double> my_voxel_center, std::vector<double> other_voxel_center, int other_voxel_index)

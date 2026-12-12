@@ -32,6 +32,7 @@ class mechanics_environment : public Mechanics_Environment_Interface
 {
 private:
 	bool simulate_2D_ = false;
+	std::vector<CoreEntityPIMPL*> cells_ready_to_die;
 
 public:
 	// ---- Data owned by the mechanics environment ---------------------------
@@ -88,6 +89,8 @@ public:
 	void remove_agent(CoreEntityPIMPL* agent ) override;
 	void remove_agent(Mechanics_Agent* agent );
 	bool contain_any_cell(int voxel_index) override;
+	void flag_cell_for_removal(CoreEntityPIMPL* agent) override;
+	std::size_t remove_flagged_cells(void (*delete_cell)(int)) override;
 
 	int find_escaping_face_index(Mechanics_Agent* agent);
 

@@ -968,16 +968,6 @@ void delete_cell( int index )
 	// de-allocate (delete) the cell; 
 	delete pDeleteMe; 
 
-	if ( index < (int)(*all_cells).size() )
-	{
-		// need to update the moved cell's position in the container
-		(*all_cells)[index]->phenotype.secretion.sync_to_cell( (*all_cells)[index] );
-		(*all_cells)[index]->phenotype.molecular.sync_to_cell( (*all_cells)[index] );
-		(*all_cells)[index]->phenotype.mechanics.sync_to_cell( (*all_cells)[index] );
-		(*all_cells)[index]->phenotype.motility.sync_to_cell( (*all_cells)[index] );
-		(*all_cells)[index]->phenotype.geometry.sync_to_cell( (*all_cells)[index] );
-	}
-
 	return; 
 }
 
@@ -1178,7 +1168,7 @@ void Cell::ingest_cell( Cell* pCell_to_eat )
 	}
 
 	// Teardown is deferred rather than done here. flag_for_removal() queues this
-	// cell, and the serial cells_ready_to_die -> die() -> delete_cell() pass does
+	// cell, and the serial mechanics removal queue calls delete_cell() to do
 	// the same four steps off-thread. Doing them here means mutating other cells'
 	// lists from inside the mechanics parallel-for, where remove_all_* walks a
 	// vector unlocked while attach/detach_cell_as_spring edits it under the
@@ -1358,7 +1348,7 @@ void Cell::fuse_cell( Cell* pCell_to_fuse )
 
 	// things that have their own thread safety 
 	// Teardown is deferred rather than done here. flag_for_removal() queues this
-	// cell, and the serial cells_ready_to_die -> die() -> delete_cell() pass does
+	// cell, and the serial mechanics removal queue calls delete_cell() to do
 	// the same four steps off-thread. Doing them here means mutating other cells'
 	// lists from inside the mechanics parallel-for, where remove_all_* walks a
 	// vector unlocked while attach/detach_cell_as_spring edits it under the
@@ -1394,7 +1384,7 @@ void Cell::lyse_cell( void )
 	// remove all adhesions 
 	
 	// Teardown is deferred rather than done here. flag_for_removal() queues this
-	// cell, and the serial cells_ready_to_die -> die() -> delete_cell() pass does
+	// cell, and the serial mechanics removal queue calls delete_cell() to do
 	// the same four steps off-thread. Doing them here means mutating other cells'
 	// lists from inside the mechanics parallel-for, where remove_all_* walks a
 	// vector unlocked while attach/detach_cell_as_spring edits it under the

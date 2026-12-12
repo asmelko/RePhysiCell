@@ -84,7 +84,6 @@ Cell_Container::Cell_Container() : mechanics_env_(*mechanics_environment_i())
 	all_cells = PhysiCell::CoreImplementation::get_instance()->get_all_cells();
 	boundary_condition_for_pushed_out_agents= PhysiCell_constants::default_boundary_condition_for_pushed_out_agents;
 	std::vector<Cell*> cells_ready_to_divide;
-	std::vector<Cell*> cells_ready_to_die;
 	
 	return; 
 }	
@@ -101,7 +100,6 @@ void Cell_Container::initialize(double x_start, double x_end, double y_start, do
 	all_cells = PhysiCell::CoreImplementation::get_instance()->get_all_cells();
 	boundary_condition_for_pushed_out_agents= PhysiCell_constants::default_boundary_condition_for_pushed_out_agents;
 	std::vector<Cell*> cells_ready_to_divide;
-	std::vector<Cell*> cells_ready_to_die;
 
 	mechanics_env_.initialize(x_start, x_end, y_start, y_end, z_start, z_end, dx, dy, dz);
 	
@@ -159,14 +157,10 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		{
 			cells_ready_to_divide[i]->divide();
 		}
-		for( int i=0; i < cells_ready_to_die.size(); i++ )
-		{	
-			cells_ready_to_die[i]->die();	
-		}
+		const std::size_t num_removed = mechanics_env_.remove_flagged_cells(delete_cell);
 		num_divisions_in_current_step+=  cells_ready_to_divide.size();
-		num_deaths_in_current_step+=  cells_ready_to_die.size();
+		num_deaths_in_current_step+= num_removed;
 		
-		cells_ready_to_die.clear();
 		cells_ready_to_divide.clear();
 		time_since_last_phenotype = 0.0; // reset and then increment below for next cycle
 	}
@@ -224,12 +218,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		}
 		// super-critical to performance! clear the "dummy" cells from phagocytosis / fusion
 		// dummy cells of size zero are left ot interact mechanically, etc. 
-		if( cells_ready_to_die.size() > 0 )
-		{
-			for( int i=0; i < cells_ready_to_die.size(); i++ )
-			{ cells_ready_to_die[i]->die(); }
-			cells_ready_to_die.clear();
-		}
+		mechanics_environment_i()->remove_flagged_cells(delete_cell);
 		
 		// update positions 
 		mechanics_environment_i()->update_positions(time_since_last_mechanics);
@@ -333,13 +322,7 @@ void Cell_Container::flag_cell_for_division( Cell* pCell )
 
 void Cell_Container::flag_cell_for_removal( Cell* pCell )
 { 
-	#pragma omp critical
-	{
-		auto result = std::find(std::begin(cells_ready_to_die), std::end(cells_ready_to_die), pCell );
-		if( result == std::end(cells_ready_to_die) )
-		{ cells_ready_to_die.push_back( pCell ); }		
-	} 
-	return; 
+	mechanics_env_.flag_cell_for_removal(pCell);
 }
 
 Cell_Container* create_cell_container_for_microenvironment( BioFVM::Microenvironment_Interface& m , double mechanics_voxel_size )

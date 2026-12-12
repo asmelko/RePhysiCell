@@ -20,6 +20,7 @@ add_subdirectory(BioFVM)
 add_subdirectory(mechanics)
 add_subdirectory(core)
 add_subdirectory(modules)
+add_subdirectory(tests/unit EXCLUDE_FROM_ALL)
 
 # Examples and sample projects
 add_subdirectory(examples)
