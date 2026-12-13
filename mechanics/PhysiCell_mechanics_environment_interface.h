@@ -35,8 +35,10 @@ public:
 	virtual BioFVM::Cartesian_Mesh& get_mechanics_mesh() = 0;
 	virtual const BioFVM::Cartesian_Mesh& get_mechanics_mesh() const = 0;
 
-	/** @brief Per-voxel maximum interactive distance (used for neighbor voxel filtering). */
-	virtual std::vector<double>& get_max_cell_interactive_distance_in_voxel() = 0;
+	/** @brief Increase the voxel's maximum interaction distance if needed.
+	 * Safe to call concurrently with other updates, but not with neighbor queries.
+	 */
+	virtual void update_max_cell_interaction_distance_in_voxel(int voxel_index, double distance) = 0;
 
 	// ========================================================================
 	// Initialization

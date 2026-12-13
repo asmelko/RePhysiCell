@@ -11,10 +11,7 @@ class CoreEntityPIMPL; // forward declaration
 /**
  * @brief Abstract interface for agents that participate in mechanical interactions.
  *
- * Each pure-virtual method exposes a mutable reference (or raw pointer for
- * flat per-agent vector slices) to a single data field from mech_agent_data
- * and its sub-structs (base_membrane_data, base_motility_data,
- * base_potential_data).  No behaviour methods live here — only data accessors.
+ * Exposes mechanics data and operations for an individual agent.
  */
 class Mechanics_Agent_Interface
 {
@@ -102,6 +99,11 @@ public:
 	virtual double& maximum_attachment_rate() = 0; 
 
 	virtual int current_mechanics_voxel_index() = 0;
+
+	/** @brief Update the current voxel's maximum using this agent's interaction distance.
+	 * Does nothing until the agent has a valid mechanics voxel.
+	 */
+	virtual void update_max_cell_interaction_distance_in_voxel() = 0;
 
 	virtual void remove_self_from_all_neighbors( void ) = 0; 
 	virtual void remove_all_spring_attachments( void ) = 0; // done 

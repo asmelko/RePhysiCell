@@ -105,15 +105,7 @@ bool Mechanics_Agent::assign_position(double x, double y, double z)
 	// update current_mechanics_voxel_index
 	current_mechanics_voxel_index_= get_mechanics_environment().mechanics_mesh.nearest_voxel_index( position );
 
-    // Since it is most likely our first position, we update the max_cell_interactive_distance_in_voxel
-	// which was not initialized at cell creation
-	if( get_mechanics_environment().max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index_] <
-		radius_data.radius * mechanics_data.relative_maximum_adhesion_distance )
-	{
-		// get_container()->max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index()]= phenotype.geometry.radius()*parameters.max_interaction_distance_factor;
-		get_mechanics_environment().max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index_] = radius_data.radius
-			* mechanics_data.relative_maximum_adhesion_distance;
-	}
+	update_max_cell_interaction_distance_in_voxel();
 
 	get_mechanics_environment().register_agent(this);
 	
@@ -187,6 +179,15 @@ int Mechanics_Agent::current_mechanics_voxel_index()
 	return current_mechanics_voxel_index_;
 }
 
+void Mechanics_Agent::update_max_cell_interaction_distance_in_voxel()
+{
+	if (current_mechanics_voxel_index_ >= 0)
+	{
+		get_mechanics_environment().update_max_cell_interaction_distance_in_voxel(
+			current_mechanics_voxel_index_, radius_data.radius * mechanics_data.relative_maximum_adhesion_distance);
+	}
+}
+
 void Mechanics_Agent::update_voxel_in_container()
 {
 	// int temp_current_voxel_index;
@@ -219,13 +220,7 @@ void Mechanics_Agent::update_voxel_in_container()
 		}
 		current_mechanics_voxel_index_=updated_current_mechanics_voxel_index;
 
-		// Update max_cell_interactive_distance_in_voxel if needed
-		if( get_mechanics_environment().max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index_] < 
-			radius_data.radius * mechanics_data.relative_maximum_adhesion_distance )
-		{
-			get_mechanics_environment().max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index_] = radius_data.radius
-				* mechanics_data.relative_maximum_adhesion_distance;
-		}
+		update_max_cell_interaction_distance_in_voxel();
 	}
 	
 	return; 

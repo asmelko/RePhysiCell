@@ -28,6 +28,15 @@ mechanics_environment& get_mechanics_environment()
 	return static_cast<mechanics_environment&>(*CoreImplementation::get_instance()->get_mechanics_environment());
 }
 
+void mechanics_environment::update_max_cell_interaction_distance_in_voxel(int voxel_index, double distance)
+{
+	#pragma omp critical(max_cell_interaction_distance_update)
+	{
+		if( max_cell_interactive_distance_in_voxel[voxel_index] < distance )
+		{ max_cell_interactive_distance_in_voxel[voxel_index] = distance; }
+	}
+}
+
 void mechanics_environment::initialize(
     double x_start, double x_end,
     double y_start, double y_end,

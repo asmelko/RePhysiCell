@@ -217,6 +217,9 @@ public:
 	int current_mechanics_voxel_index() override
 	{ return pImpl->current_mechanics_voxel_index(); }
 
+	void update_max_cell_interaction_distance_in_voxel() override
+	{ pImpl->update_max_cell_interaction_distance_in_voxel(); }
+
 	void remove_self_from_all_neighbors() override
 	{ pImpl->remove_self_from_all_neighbors(); }
 

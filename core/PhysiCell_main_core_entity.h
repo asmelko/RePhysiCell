@@ -220,6 +220,9 @@ public:
 	int current_mechanics_voxel_index() override
 	{ return mechanics_agent_->current_mechanics_voxel_index(); }
 
+	void update_max_cell_interaction_distance_in_voxel() override
+	{ mechanics_agent_->update_max_cell_interaction_distance_in_voxel(); }
+
 	void remove_self_from_all_neighbors() override
 	{ mechanics_agent_->remove_self_from_all_neighbors(); }
 

@@ -671,22 +671,8 @@ void Cell::set_total_volume(double volume)
 	}
 	
 	phenotype.geometry.update( this, phenotype, 0.0 ); 
-	// phenotype.update_radius();
-	//if( get_container()->max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index()] < 
-	//	phenotype.geometry.radius() * parameters.max_interaction_distance_factor )
 
-    	
-	// Here the current mechanics voxel index may not be initialized, when position is still unknown. 
-	if (current_mechanics_voxel_index() >= 0)
-    {
-        if( get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] < 
-            phenotype.geometry.radius() * phenotype.mechanics.relative_maximum_adhesion_distance() )
-        {
-            // get_container()->max_cell_interactive_distance_in_voxel[current_mechanics_voxel_index()]= phenotype.geometry.radius()*parameters.max_interaction_distance_factor;
-            get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] = phenotype.geometry.radius()
-                * phenotype.mechanics.relative_maximum_adhesion_distance();
-        }
-	}
+	update_max_cell_interaction_distance_in_voxel();
 	
 	return; 
 }
@@ -921,16 +907,7 @@ void Cell::convert_to_cell_definition( Cell_Definition& cd )
 	// phenotype.geometry.update( this, phenotype, 0.0 ); // not necessary since we copy geometry above
 	*/
 
-	// Here the current mechanics voxel index may not be initialized, when position is still unknown. 
-	if (current_mechanics_voxel_index() >= 0)
-    {
-        if( get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] < 
-            phenotype.geometry.radius() * phenotype.mechanics.relative_maximum_adhesion_distance() )
-        {
-            get_container()->max_cell_interactive_distance_in_voxel()[current_mechanics_voxel_index()] = phenotype.geometry.radius()
-                * phenotype.mechanics.relative_maximum_adhesion_distance();
-        }
-	}
+	update_max_cell_interaction_distance_in_voxel();
 	return; 
 }
 

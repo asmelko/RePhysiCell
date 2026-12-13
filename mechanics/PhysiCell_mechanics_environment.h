@@ -34,6 +34,9 @@ private:
 	bool simulate_2D_ = false;
 	std::vector<CoreEntityPIMPL*> cells_ready_to_die;
 
+	/** @brief Per-voxel maximum interaction radius (updated on volume changes). */
+	std::vector<double> max_cell_interactive_distance_in_voxel;
+
 public:
 	// ---- Data owned by the mechanics environment ---------------------------
 
@@ -47,9 +50,6 @@ public:
 	/** @brief Lists of cells that have moved outside domain boundaries. */
 	std::vector<std::vector<Mechanics_Agent*>> agents_in_outer_voxels;
 
-	/** @brief Per-voxel maximum interaction radius (updated on volume changes). */
-	std::vector<double> max_cell_interactive_distance_in_voxel;
-
 	bool disable_automated_spring_adhesions;
 
 	Mechanics_Standard_Models models;
@@ -59,8 +59,7 @@ public:
 	BioFVM::Cartesian_Mesh& get_mechanics_mesh() override { return mechanics_mesh; }
 	const BioFVM::Cartesian_Mesh& get_mechanics_mesh() const override { return mechanics_mesh; }
 
-	std::vector<double>& get_max_cell_interactive_distance_in_voxel() override
-	{ return max_cell_interactive_distance_in_voxel; }
+	void update_max_cell_interaction_distance_in_voxel(int voxel_index, double distance) override;
 
 	void initialize(double x_start, double x_end,
 	                double y_start, double y_end,
