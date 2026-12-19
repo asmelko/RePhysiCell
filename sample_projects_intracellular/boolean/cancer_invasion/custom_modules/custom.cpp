@@ -278,8 +278,9 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt )
 void contact_function( Cell* pMe, Phenotype& phenoMe , Cell* pOther, Phenotype& phenoOther , double dt )
 { 
 
-	std::vector<double> displacement = to_vector3(pOther->position());
-	displacement -= to_vector3(pMe->position());
+	const bool is_2d = microenvironment_i()->simulate_2D();
+	std::vector<double> displacement = to_vector3(pOther->position(), is_2d);
+	displacement -= to_vector3(pMe->position(), is_2d);
 	double distance = norm( displacement ); 
 			
 	double max_distance = pMe->phenotype.geometry.radius() + 
@@ -322,7 +323,8 @@ void add_ecm_interaction(Cell* pC, int index_ecm, int index_voxel )
 	if ( dens > EPSILON )
 	{
 		// Distance between agent center and ECM voxel center
-		std::vector<double> displacement = to_vector3(pC->position()) - microenvironment_i()->get_mesh().voxels[index_voxel].center;
+		const bool is_2d = microenvironment_i()->simulate_2D();
+		std::vector<double> displacement = to_vector3(pC->position(), is_2d) - microenvironment_i()->get_mesh().voxels[index_voxel].center;
 		double distance = norm(displacement);
 		// Make sure that the distance is not zero
 		distance = std::max(distance, EPSILON);
@@ -375,7 +377,7 @@ void add_ecm_interaction(Cell* pC, int index_ecm, int index_voxel )
 			return;
 		tmp_r/=distance;
 
-		axpy( pC->velocity() , tmp_r , displacement ); 
+		axpy( pC->velocity() , tmp_r , displacement.data(), is_2d ? 2 : 3 );
 	}
 
 }

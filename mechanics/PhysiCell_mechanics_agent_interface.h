@@ -24,7 +24,7 @@ public:
 	
 	virtual int& type() = 0;
 
-	/** @brief Pointer to the start of this agent's velocity components. */
+	/** @brief At least two velocity components in 2D, or three in 3D. */
 	virtual double* velocity() = 0;
 
 	virtual double& radius() = 0;
@@ -51,12 +51,12 @@ public:
 	virtual double& persistence_time() = 0;
 	virtual double& migration_speed() = 0;
 
-	/** @brief Pointer to the start of this agent's migration-bias-direction components. */
+	/** @brief At least two migration-bias-direction components in 2D, or three in 3D. */
 	virtual double* migration_bias_direction() = 0;
 
 	virtual double& migration_bias() = 0;
 
-	/** @brief Pointer to the start of this agent's motility-vector components. */
+	/** @brief At least two motility-vector components in 2D, or three in 3D. */
 	virtual double* motility_vector() = 0;
 
 	virtual bool& restrict_to_2d() = 0;
@@ -88,7 +88,7 @@ public:
 
 	virtual double& simple_pressure() = 0;
 
-	/** @brief Pointer to the start of this agent's previous-velocity components. */
+	/** @brief At least two previous-velocity components in 2D, or three in 3D. */
 	virtual double* previous_velocity() = 0;
 
 	/** @brief Spring-attachment partner indices for this agent. */

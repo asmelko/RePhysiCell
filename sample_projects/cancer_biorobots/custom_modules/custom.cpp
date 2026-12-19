@@ -485,7 +485,8 @@ void cargo_cell_phenotype_rule( Cell* pCell, Phenotype& phenotype, double dt )
 
 void biorobots_contact_function( Cell* pActingOn, Phenotype& pao, Cell* pAttachedTo, Phenotype& pat , double dt )
 {
-	std::vector<double> displacement = to_vector3(pAttachedTo->position()) - to_vector3(pActingOn->position()); 
+	const bool is_2d = microenvironment_i()->simulate_2D();
+	std::vector<double> displacement = to_vector3(pAttachedTo->position(), is_2d) - to_vector3(pActingOn->position(), is_2d);
 	
 	static double max_elastic_displacement = pao.geometry.radius() * pao.mechanics.relative_detachment_distance(); 
 	static double max_displacement_squared = max_elastic_displacement*max_elastic_displacement; 
@@ -498,7 +499,7 @@ void biorobots_contact_function( Cell* pActingOn, Phenotype& pao, Cell* pAttache
 		return; 
 	}
 	
-	axpy( pActingOn->velocity() , pao.mechanics.attachment_elastic_constant() , displacement ); 
+	axpy( pActingOn->velocity() , pao.mechanics.attachment_elastic_constant() , displacement.data(), is_2d ? 2 : 3 );
 	
 	return; 
 }

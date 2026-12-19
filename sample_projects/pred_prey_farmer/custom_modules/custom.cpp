@@ -281,17 +281,19 @@ void weighted_motility_function( Cell* pCell, Phenotype& phenotype, double dt )
 	
 	// zero out the motility bias direction. use a pointer to make this easier 
 	double* pV = phenotype.motility.migration_bias_direction(); 
-	pV[0] = 0.0; pV[1] = 0.0; pV[2] = 0.0; // pCell->position(); 
+	int dims = microenvironment_i()->simulate_2D() ? 2 : 3;
+	for (int i = 0; i < dims; ++i)
+	{ pV[i] = 0.0; }
 	//*pV *= -0.00001; 
  	
 	// v += prey_weight * grad(prey) 
-	axpy( pV, pCell->custom_data["prey_weight"] , pCell->nearest_gradient(prey_index) );
+	axpy( pV, pCell->custom_data["prey_weight"] , pCell->nearest_gradient(prey_index).data(), dims );
 	// v += predator_weight * grad(predator) 
-	axpy( pV, pCell->custom_data["predator_weight"] , pCell->nearest_gradient(predator_index) );
+	axpy( pV, pCell->custom_data["predator_weight"] , pCell->nearest_gradient(predator_index).data(), dims );
 	// v += food_weight * grad(food) 
-	axpy( pV, pCell->custom_data["food_weight"] , pCell->nearest_gradient(food_index) );
+	axpy( pV, pCell->custom_data["food_weight"] , pCell->nearest_gradient(food_index).data(), dims );
 	
-	normalize( pV ); 
+	normalize( pV, dims );
 }
 
 void avoid_boundaries( Cell* pCell )
@@ -364,7 +366,7 @@ void wrap_boundaries( Cell* pCell )
 	
 	bool wrapped = false; 
 	
-	std::vector<double> p = to_vector3(pCell->position());
+	std::vector<double> p = to_vector3(pCell->position(), microenvironment_i()->simulate_2D());
 	double Delta;
 
 
@@ -480,8 +482,9 @@ void predator_phenotype_function( Cell* pCell, Phenotype& phenotype, double dt )
 		{
 			bool eat_it = true; 
 			// in range? 
-			std::vector<double> displacement = to_vector3(pC->position()); 
-			displacement -= to_vector3(pCell->position()); 
+			const bool is_2d = microenvironment_i()->simulate_2D();
+			std::vector<double> displacement = to_vector3(pC->position(), is_2d);
+			displacement -= to_vector3(pCell->position(), is_2d);
 			double distance = norm( displacement ); 
 			if( distance > pCell->phenotype.geometry.radius() + pC->phenotype.geometry.radius()
 				+ max_detection_distance )

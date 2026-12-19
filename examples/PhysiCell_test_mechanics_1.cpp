@@ -193,18 +193,17 @@ int main( int argc, char* argv[] )
 	pCell1->functions.update_velocity(pCell1,pCell1->phenotype, dt);
 	pCell2->functions.update_velocity(pCell2,pCell2->phenotype, dt);
 
-	pCell1->previous_velocity()[0] = pCell1->velocity()[0];
-	pCell1->previous_velocity()[1] = pCell1->velocity()[1];
-	pCell1->previous_velocity()[2] = pCell1->velocity()[2];
-
-	pCell2->previous_velocity()[0] = pCell2->velocity()[0];
-	pCell2->previous_velocity()[1] = pCell2->velocity()[1];
-	pCell2->previous_velocity()[2] = pCell2->velocity()[2];
+	const bool is_2d = microenvironment_i()->simulate_2D();
+	for (int i = 0; i < (is_2d ? 2 : 3); ++i)
+	{
+		pCell1->previous_velocity()[i] = pCell1->velocity()[i];
+		pCell2->previous_velocity()[i] = pCell2->velocity()[i];
+	}
 	
 	for(int i=0;i<10;i++)
 	{
-		{ const auto& p = pCell1->position(); double* v = pCell1->velocity(); pCell1->assign_position( p[0]+(dt/10.0)*v[0], p[1]+(dt/10.0)*v[1], p[2]+(dt/10.0)*v[2] ); }
-		{ const auto& p = pCell2->position(); double* v = pCell2->velocity(); pCell2->assign_position( p[0]+(dt/10.0)*v[0], p[1]+(dt/10.0)*v[1], p[2]+(dt/10.0)*v[2] ); }
+		{ const auto& p = pCell1->position(); double* v = pCell1->velocity(); pCell1->assign_position( p[0]+(dt/10.0)*v[0], p[1]+(dt/10.0)*v[1], is_2d ? 0.0 : p[2]+(dt/10.0)*v[2] ); }
+		{ const auto& p = pCell2->position(); double* v = pCell2->velocity(); pCell2->assign_position( p[0]+(dt/10.0)*v[0], p[1]+(dt/10.0)*v[1], is_2d ? 0.0 : p[2]+(dt/10.0)*v[2] ); }
 		t+=dt/10.0;
 	}
 	std::cout<<"time: "<< t<<std::endl;
@@ -217,7 +216,7 @@ int main( int argc, char* argv[] )
 			
 			if( t > t_next_output_time - 0.5 * dt )
 			{
-				report_file<<t<<"\t"<<dist(to_vector3(pCell1->position()),to_vector3(pCell2->position()))<<"\n";
+				report_file<<t<<"\t"<<dist(to_vector3(pCell1->position(), is_2d),to_vector3(pCell2->position(), is_2d))<<"\n";
 				t_next_output_time += t_output_interval; 
 			}
 			
@@ -225,7 +224,7 @@ int main( int argc, char* argv[] )
 			t += dt; 
 		}
 		report_file.close();
-		std::cout<<pCell1->position()<<"  "<< pCell2->position()<< ", distance: " <<dist(to_vector3(pCell1->position()),to_vector3(pCell2->position()))<<  std::endl;
+		std::cout<<pCell1->position()<<"  "<< pCell2->position()<< ", distance: " <<dist(to_vector3(pCell1->position(), is_2d),to_vector3(pCell2->position(), is_2d))<<  std::endl;
 		
 		std::cout<<pCell1->get_total_volume()<<std::endl;
 		std::cout << "total number of agents: " << (*all_cells).size()<<std::endl << std::endl;

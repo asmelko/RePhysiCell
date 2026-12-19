@@ -928,7 +928,8 @@ void add_BioFVM_agents_to_open_xml_pugi( pugi::xml_document& xml_dom, std::strin
 
 			fwrite( (char*) &( agent->position()[0] ) , sizeof(double) , 1 , fp );
 			fwrite( (char*) &( agent->position()[1] ) , sizeof(double) , 1 , fp );
-			fwrite( (char*) &( agent->position()[2] ) , sizeof(double) , 1 , fp );
+			const double z = M.simulate_2D() ? 0.0 : agent->position()[2];
+			fwrite( (char*) &z , sizeof(double) , 1 , fp );
 			double volTemp=agent->get_total_volume();
 			fwrite( (char*) &( volTemp ) , sizeof(double) , 1 , fp ); 
 			
@@ -1039,7 +1040,8 @@ void add_BioFVM_agents_to_open_xml_pugi( pugi::xml_document& xml_dom, std::strin
 		attrib.set_value( M.get_spatial_units().c_str() ); 
 		
 		// vector3_to_list( agent->position() , temp , ' ');
-		sprintf( temp , "%.7e %.7e %.7e" , agent->position()[0], agent->position()[1], agent->position()[2] );
+		sprintf( temp , "%.7e %.7e %.7e" , agent->position()[0], agent->position()[1],
+			M.simulate_2D() ? 0.0 : agent->position()[2] );
 		node.append_child( pugi::node_pcdata ).set_value( temp ); 		
 		
 		node = root; 

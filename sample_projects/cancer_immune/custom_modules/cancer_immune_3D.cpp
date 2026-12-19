@@ -200,7 +200,7 @@ void introduce_immune_cells( void )
 	// for the loop, deal with the (faster) norm squared 
 	for( int i=0; i < (*all_cells).size() ; i++ )
 	{
-		temp_radius = norm_squared( to_vector3((*all_cells)[i]->position()) ); 
+		temp_radius = norm_squared( to_vector3((*all_cells)[i]->position(), microenvironment_i()->simulate_2D()) );
 		if( temp_radius > tumor_radius )
 		{ tumor_radius = temp_radius; }
 	}
@@ -574,7 +574,8 @@ bool immune_cell_attempt_attachment( Cell* pAttacker, Cell* pTarget , double dt 
 	
 	if( pTarget->custom_data[oncoprotein_i] > oncoprotein_threshold && pTarget->phenotype.death.dead == false )
 	{
-		std::vector<double> displacement = to_vector3(pTarget->position()) - to_vector3(pAttacker->position());
+		const bool is_2d = microenvironment_i()->simulate_2D();
+		std::vector<double> displacement = to_vector3(pTarget->position(), is_2d) - to_vector3(pAttacker->position(), is_2d);
 		double distance_scale = norm( displacement ); 
 		if( distance_scale > max_attachment_distance )
 		{ return false; } 
@@ -704,7 +705,8 @@ void immune_cell_rule( Cell* pCell, Phenotype& phenotype, double dt )
 
 void adhesion_contact_function( Cell* pActingOn, Phenotype& pao, Cell* pAttachedTo, Phenotype& pat , double dt )
 {
-	std::vector<double> displacement = to_vector3(pAttachedTo->position()) - to_vector3(pActingOn->position());
+	const bool is_2d = microenvironment_i()->simulate_2D();
+	std::vector<double> displacement = to_vector3(pAttachedTo->position(), is_2d) - to_vector3(pActingOn->position(), is_2d);
 	
 	static double max_elastic_displacement = pao.geometry.radius() * pao.mechanics.relative_detachment_distance(); 
 	static double max_displacement_squared = max_elastic_displacement*max_elastic_displacement; 
@@ -717,7 +719,7 @@ void adhesion_contact_function( Cell* pActingOn, Phenotype& pao, Cell* pAttached
 		return; 
 	}
 	
-	axpy( pActingOn->velocity() , pao.mechanics.attachment_elastic_constant() , displacement ); 
+	axpy( pActingOn->velocity() , pao.mechanics.attachment_elastic_constant() , displacement.data(), is_2d ? 2 : 3 );
 	
 	return; 
 }

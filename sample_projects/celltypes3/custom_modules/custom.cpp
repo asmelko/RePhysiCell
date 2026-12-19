@@ -980,11 +980,12 @@ void SVG_plot_dark( std::string filename , Microenvironment& M, double z_slice ,
 		Cell* pC = (*all_cells)[i]; // global_cell_list[i]; 
   
 		static std::vector<std::string> Colors; 
-		if( fabs( (pC->position())[2] - z_slice ) < pC->phenotype.geometry.radius() )
+		const double cell_z = microenvironment_i()->simulate_2D() ? 0.0 : pC->position()[2];
+		if( fabs( cell_z - z_slice ) < pC->phenotype.geometry.radius() )
 		{
 			double r = pC->phenotype.geometry.radius() ; 
 			double rn = pC->phenotype.geometry.nuclear_radius ; 
-			double z = fabs( (pC->position())[2] - z_slice) ; 
+			double z = fabs( cell_z - z_slice);
    
 			Colors = cell_coloring_function( pC ); 
 

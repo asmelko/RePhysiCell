@@ -91,9 +91,11 @@ void normalize( std::vector<double>* v );
 // overload for raw pointer (assumes 3 components)
 void normalize( double* v, int n = 3 );
 
-// copy 3 consecutive coordinates (e.g. a position) into a vector
+// Copy coordinates into a 3-vector, padding the z component in 2D.
+inline std::vector<double> to_vector3( const double* p, bool is_2d )
+{ return { p[0] , p[1] , is_2d ? 0.0 : p[2] }; }
 inline std::vector<double> to_vector3( const double* p )
-{ return { p[0] , p[1] , p[2] }; }
+{ return to_vector3( p, false ); }
 
 double norm_squared( const std::vector<double>& v ); 
 double norm( const std::vector<double>& v ); 

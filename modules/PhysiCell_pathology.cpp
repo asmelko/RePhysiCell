@@ -622,7 +622,7 @@ void SVG_plot(std::string filename, Microenvironment_Interface &M, double z_slic
 	{
 		Cell* pC = (*all_cells)[i]; // global_cell_list[i]; 
 
-		if( fabs( (pC->position())[2] - z_slice ) < pC->phenotype.geometry.radius())
+		if( fabs( (microenvironment_i()->simulate_2D() ? 0.0 : pC->position()[2]) - z_slice ) < pC->phenotype.geometry.radius())
 		{
 			os << "   <g id=\"cell" << pC->ID() << "\" "
 			   << "type=\"" << pC->type_name << "\" "; // new April 2022
@@ -765,7 +765,7 @@ void standard_agent_SVG(std::ofstream& os, PhysiCell::Cell* pC, double z_slice, 
 
 	double r = pC->phenotype.geometry.radius(); 
 	double rn = pC->phenotype.geometry.nuclear_radius ; 
-	double z = fabs( (pC->position())[2] - z_slice) ; 
+	double z = fabs( (microenvironment_i()->simulate_2D() ? 0.0 : pC->position()[2]) - z_slice);
 
 	std::vector<std::string> Colors = cell_coloring_function( pC ); 
 	

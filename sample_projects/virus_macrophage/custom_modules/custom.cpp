@@ -370,8 +370,9 @@ void macrophage_function( Cell* pCell, Phenotype& phenotype, double dt )
 		if( pTestCell != pCell && pTestCell->type() != pMacrophage->type )
 		{
 			// calculate distance to the cell 
-			std::vector<double> displacement = to_vector3(pTestCell->position());
-			displacement -= to_vector3(pCell->position());
+			const bool is_2d = microenvironment_i()->simulate_2D();
+			std::vector<double> displacement = to_vector3(pTestCell->position(), is_2d);
+			displacement -= to_vector3(pCell->position(), is_2d);
 			double distance = norm( displacement ); 
 			
 			double max_distance = pCell->phenotype.geometry.radius() + 

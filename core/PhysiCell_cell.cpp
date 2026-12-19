@@ -603,19 +603,20 @@ Cell* Cell::divide( )
 	// push the cells far enough apart to avoid strong overlap, but still maintain some overlap
 	rand_vec *= 0.5 * phenotype.geometry.radius();
 
+	const bool is_2d = microenvironment_i()->simulate_2D();
 	child->assign_position(position()[0] + rand_vec[0],
 						   position()[1] + rand_vec[1],
-						   position()[2] + rand_vec[2]);
+						   is_2d ? 0.0 : position()[2] + rand_vec[2]);
 						 
 	//change my position to keep the center of mass intact 
 	// and then see if I need to update my voxel index
 	static double negative_one = -1.0; 
-	for( int i = 0 ; i < 3 ; i++ )
+	for( int i = 0 ; i < (is_2d ? 2 : 3) ; i++ )
 	{ position()[i] += negative_one * rand_vec[i]; } // position = position - rand_vec; 
 
 	//If this cell has been moved outside of the boundaries, mark it as such.
 	//(If the child cell is outside of the boundaries, that has been taken care of in the assign_position function.)
-	if( !get_container()->underlying_mesh().is_position_valid(position()[0], position()[1], position()[2]))
+	if( !get_container()->underlying_mesh().is_position_valid(position()[0], position()[1], is_2d ? 0.0 : position()[2]))
 	{
 		is_out_of_domain() = true;
 		is_active() = false;
@@ -1199,12 +1200,13 @@ void Cell::fuse_cell( Cell* pCell_to_fuse )
 			// set new position at center of volume 
 				// x_new = (vol_B * x_B + vol_S * x_S ) / (vol_B + vol_S )
 			
-			std::vector<double> new_position( position(), position() + 3 ); // x_B
+			const bool is_2d = microenvironment_i()->simulate_2D();
+			std::vector<double> new_position = to_vector3( position(), is_2d ); // x_B
 			new_position *= phenotype.volume.total; // vol_B * x_B 
 			double total_volume = phenotype.volume.total; 
 			total_volume += pCell_to_fuse->phenotype.volume.total ;  
 
-			axpy( &new_position , pCell_to_fuse->phenotype.volume.total , pCell_to_fuse->position() ); // vol_B*x_B + vol_S*x_S
+			axpy( new_position.data() , pCell_to_fuse->phenotype.volume.total ,  pCell_to_fuse->position(), is_2d ? 2 : 3 ); // vol_B*x_B + vol_S*x_S
 			new_position /= total_volume; // (vol_B*x_B+vol_S*x_S)/(vol_B+vol_S);
 
 			static double xL = microenvironment_i()->get_mesh().bounding_box[0];		 

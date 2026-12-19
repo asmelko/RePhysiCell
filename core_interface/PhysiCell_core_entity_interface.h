@@ -25,6 +25,7 @@ struct CoreEntityParameters
 class CoreEntity :  public BioFVM::Basic_Agent_Interface, public Mechanics_Agent_Interface
 {
 public:
+    /** @brief At least two position components in 2D, or three in 3D. */
     virtual double* position() = 0;
 
     virtual Mechanics_Agent_Interface* get_mechanics_implementation()

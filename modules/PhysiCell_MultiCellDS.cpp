@@ -774,6 +774,16 @@ void add_PhysiCell_cells_to_open_xml_pugi_v2( pugi::xml_document& xml_dom, std::
 	Cell* pCell; 
 	
 	double dTemp; 
+	const bool is_2d = M.simulate_2D();
+	auto write_spatial_vector = [fp, is_2d](const double* values)
+	{
+		std::fwrite(values, sizeof(double), is_2d ? 2 : 3, fp);
+		if (is_2d)
+		{
+			const double z = 0.0;
+			std::fwrite(&z, sizeof(double), 1, fp);
+		}
+	};
 	// storing data as cols (each column is a cell)
 	for( int i=0; i < number_of_data_entries ; i++ )
 	{
@@ -790,7 +800,7 @@ void add_PhysiCell_cells_to_open_xml_pugi_v2( pugi::xml_document& xml_dom, std::
 		dTemp = (double) pCell->ID();
 		std::fwrite( &( dTemp ) , sizeof(double) , 1 , fp ); 
 		// name = "position";    NOTE very different syntax for writing vectors!
-        std::fwrite( pCell->position() , sizeof(double) , 3 , fp );
+		write_spatial_vector( pCell->position() );
 		// name = "total_volume"; 
 		std::fwrite( &( pCell->phenotype.volume.total ) , sizeof(double) , 1 , fp ); 
 		// name = "cell_type"; 
@@ -820,7 +830,7 @@ void add_PhysiCell_cells_to_open_xml_pugi_v2( pugi::xml_document& xml_dom, std::
  /* state variables to save */ 
 // state
 		// name = "velocity"; 
-		std::fwrite( pCell->velocity() , sizeof(double) , 3 , fp ); 
+		write_spatial_vector( pCell->velocity() );
 		// name = "pressure"; 
 		std::fwrite( &( pCell->simple_pressure() ) , sizeof(double) , 1 , fp ); 
 		// name = "number_of_nuclei"; 
@@ -912,11 +922,11 @@ void add_PhysiCell_cells_to_open_xml_pugi_v2( pugi::xml_document& xml_dom, std::
  		// name = "migration_speed"; 
 		std::fwrite( &( pCell->phenotype.motility.migration_speed() ) , sizeof(double) , 1 , fp ); 
  		// name = "migration_bias_direction"; 
-		std::fwrite( pCell->phenotype.motility.migration_bias_direction() , sizeof(double) , 3 , fp ); 
+		write_spatial_vector( pCell->phenotype.motility.migration_bias_direction() );
  		// name = "migration_bias"; 
 		std::fwrite( &( pCell->phenotype.motility.migration_bias() ) , sizeof(double) , 1 , fp ); 
  		// name = "motility_vector"; 
-		std::fwrite( pCell->phenotype.motility.motility_vector() , sizeof(double) , 3 , fp ); 
+		write_spatial_vector( pCell->phenotype.motility.motility_vector() );
  		// name = "chemotaxis_index"; 
 		dTemp = (double) pCell->phenotype.motility.chemotaxis_index(); 
 		std::fwrite( &( dTemp ) , sizeof(double) , 1 , fp ); 
@@ -1616,7 +1626,8 @@ int recreate_sim_state(std::string filename, Microenvironment_Interface& M,
         {
 			pCell->velocity()[0] = velocity[0];
 			pCell->velocity()[1] = velocity[1];
-			pCell->velocity()[2] = velocity[2];
+			if (!M.simulate_2D())
+			{ pCell->velocity()[2] = velocity[2]; }
         }
         
         fread(&dTemp, sizeof(double), 1, fp);
@@ -1822,7 +1833,8 @@ int recreate_sim_state(std::string filename, Microenvironment_Interface& M,
         {
             pCell->phenotype.motility.migration_bias_direction()[0] = migration_bias_direction[0];
             pCell->phenotype.motility.migration_bias_direction()[1] = migration_bias_direction[1];
-            pCell->phenotype.motility.migration_bias_direction()[2] = migration_bias_direction[2];
+            if (!M.simulate_2D())
+            { pCell->phenotype.motility.migration_bias_direction()[2] = migration_bias_direction[2]; }
         }
 
         fread(&dTemp, sizeof(double), 1, fp);
@@ -1838,7 +1850,8 @@ int recreate_sim_state(std::string filename, Microenvironment_Interface& M,
         {
             pCell->phenotype.motility.motility_vector()[0] = motility_vector[0];
             pCell->phenotype.motility.motility_vector()[1] = motility_vector[1];
-            pCell->phenotype.motility.motility_vector()[2] = motility_vector[2];
+            if (!M.simulate_2D())
+            { pCell->phenotype.motility.motility_vector()[2] = motility_vector[2]; }
         }
 
         fread(&dTemp, sizeof(double), 1, fp);
