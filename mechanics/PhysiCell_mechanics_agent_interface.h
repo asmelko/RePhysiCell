@@ -98,8 +98,6 @@ public:
 	virtual double& relative_detachment_distance() = 0; 
 	virtual double& maximum_attachment_rate() = 0; 
 
-	virtual int current_mechanics_voxel_index() = 0;
-
 	/** @brief Update the current voxel's maximum using this agent's interaction distance.
 	 * Does nothing until the agent has a valid mechanics voxel.
 	 */

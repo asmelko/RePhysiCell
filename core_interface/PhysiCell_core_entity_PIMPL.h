@@ -214,9 +214,6 @@ public:
 	double& maximum_attachment_rate() override
 	{ return pImpl->maximum_attachment_rate(); }
 
-	int current_mechanics_voxel_index() override
-	{ return pImpl->current_mechanics_voxel_index(); }
-
 	void update_max_cell_interaction_distance_in_voxel() override
 	{ pImpl->update_max_cell_interaction_distance_in_voxel(); }
 

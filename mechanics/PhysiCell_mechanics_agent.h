@@ -184,7 +184,7 @@ public:
 
 	void update_motility_vector( double dt_ );
 	void add_potentials(Mechanics_Agent*);       // Add repulsive and adhesive forces.
-	int current_mechanics_voxel_index() override;
+	int current_mechanics_voxel_index();
 	void update_max_cell_interaction_distance_in_voxel() override;
 	bool assign_position(const std::vector<double>& new_position) override;
 	bool assign_position(double, double, double) override;
