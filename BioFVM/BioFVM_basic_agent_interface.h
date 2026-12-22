@@ -77,7 +77,8 @@ public:
 	virtual int& index() = 0;
 	
 	// Activity status
-	virtual bool& is_active() = 0;
+	virtual bool is_active() = 0;
+	virtual void set_is_active(bool) = 0;
 	
 	// Getter methods for vector pointers
 	virtual double* secretion_rates() = 0;

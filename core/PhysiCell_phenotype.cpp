@@ -473,7 +473,7 @@ void Death::trigger_death( int death_model_index )
 	
 	// also, turn off motility.
 	
-	phenotype.motility.is_motile() = false; 
+	phenotype.motility.set_is_motile( false ); 
 	phenotype.motility.motility_vector.assign( 3, 0.0 ); 
 	functions.update_migration_bias = NULL;
 	
@@ -939,14 +939,21 @@ double& Mechanics::relative_maximum_adhesion_distance( void ) const
 	return dummy;
 }
 
-int& Mechanics::maximum_number_of_attachments( void ) const
+int Mechanics::maximum_number_of_attachments( void ) const
 {
 	if( pCell )
 	{ return pCell->maximum_number_of_attachments(); }
 	if( pCD )
 	{ return pCD->mechanics_data.maximum_number_of_attachments; }
-	static int dummy = 0;
-	return dummy;
+	return 0;
+}
+
+void Mechanics::set_maximum_number_of_attachments( int value )
+{
+	if( pCell )
+	{ pCell->set_maximum_number_of_attachments( value ); }
+	else if( pCD )
+	{ pCD->mechanics_data.maximum_number_of_attachments = value; }
 }
 
 double& Mechanics::attachment_elastic_constant( void ) const
@@ -1031,7 +1038,7 @@ Mechanics& Mechanics::operator=( const Mechanics& rhs )
 		this->cell_cell_repulsion_strength() = rhs.cell_cell_repulsion_strength();
 		this->cell_BM_repulsion_strength() = rhs.cell_BM_repulsion_strength();
 		this->relative_maximum_adhesion_distance() = rhs.relative_maximum_adhesion_distance();
-		this->maximum_number_of_attachments() = rhs.maximum_number_of_attachments();
+		this->set_maximum_number_of_attachments( rhs.maximum_number_of_attachments() );
 		this->attachment_elastic_constant() = rhs.attachment_elastic_constant();
 		this->attachment_rate() = rhs.attachment_rate();
 		this->detachment_rate() = rhs.detachment_rate();
@@ -1099,14 +1106,21 @@ double& Motility::chemotactic_sensitivity( std::string name )
 	return chemotactic_sensitivities()[n]; 
 }
 
-bool& Motility::is_motile( void ) const
+bool Motility::is_motile( void ) const
 {
 	if( pCell )
 	{ return pCell->is_motile(); }
 	if( pCD )
 	{ return pCD->motility_data.is_motile; }
-	static bool dummy = false;
-	return dummy;
+	return false;
+}
+
+void Motility::set_is_motile( bool value )
+{
+	if( pCell )
+	{ pCell->set_is_motile( value ); }
+	else if( pCD )
+	{ pCD->motility_data.is_motile = value; }
 }
 
 double& Motility::persistence_time( void ) const
@@ -1148,14 +1162,21 @@ double& Motility::migration_bias( void ) const
 	return dummy;
 }
 
-bool& Motility::restrict_to_2D( void ) const
+bool Motility::restrict_to_2D( void ) const
 {
 	if( pCell )
 	{ return pCell->restrict_to_2d(); }
 	if( pCD )
 	{ return pCD->motility_data.restrict_to_2D; }
-	static bool dummy = false;
-	return dummy;
+	return false;
+}
+
+void Motility::set_restrict_to_2D( bool value )
+{
+	if( pCell )
+	{ pCell->set_restrict_to_2d( value ); }
+	else if( pCD )
+	{ pCD->motility_data.restrict_to_2D = value; }
 }
 
 double* Motility::motility_vector( void ) const
@@ -1167,24 +1188,38 @@ double* Motility::motility_vector( void ) const
 	return nullptr;
 }
 
-int& Motility::chemotaxis_index( void ) const
+int Motility::chemotaxis_index( void ) const
 {
 	if( pCell )
 	{ return pCell->chemotaxis_index(); }
 	if( pCD )
 	{ return pCD->motility_data.chemotaxis_index; }
-	static int dummy = 0;
-	return dummy;
+	return 0;
 }
 
-int& Motility::chemotaxis_direction( void ) const
+void Motility::set_chemotaxis_index( int value )
+{
+	if( pCell )
+	{ pCell->set_chemotaxis_index( value ); }
+	else if( pCD )
+	{ pCD->motility_data.chemotaxis_index = value; }
+}
+
+int Motility::chemotaxis_direction( void ) const
 {
 	if( pCell )
 	{ return pCell->chemotaxis_direction(); }
 	if( pCD )
 	{ return pCD->motility_data.chemotaxis_direction; }
-	static int dummy = 0;
-	return dummy;
+	return 0;
+}
+
+void Motility::set_chemotaxis_direction( int value )
+{
+	if( pCell )
+	{ pCell->set_chemotaxis_direction( value ); }
+	else if( pCD )
+	{ pCD->motility_data.chemotaxis_direction = value; }
 }
 
 double* Motility::chemotactic_sensitivities( void ) const
@@ -1216,13 +1251,13 @@ Motility& Motility::operator=( const Motility& rhs )
 {
 	if (this != &rhs) // self-assignment check expected
 	{
-		this->is_motile() = rhs.is_motile(); 
+		this->set_is_motile( rhs.is_motile() ); 
 		this->persistence_time() = rhs.persistence_time(); 
 		this->migration_speed() = rhs.migration_speed(); 
 		this->migration_bias() = rhs.migration_bias(); 
-		this->restrict_to_2D() = rhs.restrict_to_2D(); 
-		this->chemotaxis_index() = rhs.chemotaxis_index(); 
-		this->chemotaxis_direction() = rhs.chemotaxis_direction(); 
+		this->set_restrict_to_2D( rhs.restrict_to_2D() ); 
+		this->set_chemotaxis_index( rhs.chemotaxis_index() ); 
+		this->set_chemotaxis_direction( rhs.chemotaxis_direction() ); 
 		
 		int dims = this->restrict_to_2D() ? 2 : 3;
 		for (int i=0; i < dims ; i++ )

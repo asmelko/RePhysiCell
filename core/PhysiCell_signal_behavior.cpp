@@ -1433,9 +1433,9 @@ void set_behaviors( Cell* pCell , std::vector<double> parameters )
 	// set cell to movable / not movable 
 	static int movable_ind = find_behavior_index( "is_movable"); 
 	if( parameters[movable_ind] > 0.5 )
-	{ pCell->is_movable() = true; }
+	{ pCell->set_is_movable( true ); }
 	else
-	{ pCell->is_movable() = false; }
+	{ pCell->set_is_movable( false ); }
 
 	// vector of immunogenicity signals 
 	static int start_immunogenicity_ind = find_behavior_index( "immunogenicity to " + cell_definitions_by_type[0]->name ); 
@@ -1453,7 +1453,7 @@ void set_behaviors( Cell* pCell , std::vector<double> parameters )
 
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
-	pCell->phenotype.mechanics.maximum_number_of_attachments() = (int) parameters[max_attachments_ind];
+	pCell->phenotype.mechanics.set_maximum_number_of_attachments( (int) parameters[max_attachments_ind] );
 
 	// cell damage rate (for effector attack)
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 
@@ -1640,9 +1640,9 @@ void set_single_behavior( Cell* pCell, int index , double parameter )
 	if( index == movable_ind )
 	{
 		if( parameter > 0.5 )
-		{ pCell->is_movable() = true; }
+		{ pCell->set_is_movable( true ); }
 		else
-		{ pCell->is_movable() = false; }
+		{ pCell->set_is_movable( false ); }
 	}
 
     // immunogenicity to each cell type 
@@ -1664,7 +1664,7 @@ void set_single_behavior( Cell* pCell, int index , double parameter )
 	// maximum number of cell attachments 
 	static int max_attachments_ind = find_behavior_index( "maximum number of cell attachments"); 
 	if( index == max_attachments_ind )
-	{ pCell->phenotype.mechanics.maximum_number_of_attachments() = (int) parameter; }
+	{ pCell->phenotype.mechanics.set_maximum_number_of_attachments( (int) parameter ); }
 
 	// cell damage rate (for effector attack)
 	static int attack_damage_rate_ind = find_behavior_index( "attack damage rate"); 

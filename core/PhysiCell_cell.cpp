@@ -328,7 +328,7 @@ void Cell::advance_bundled_phenotype_functions( double dt_ )
 		
 		// also, turn off motility.
 		
-		phenotype.motility.is_motile() = false; 
+		phenotype.motility.set_is_motile( false ); 
 		int dims = phenotype.motility.restrict_to_2D() ? 2 : 3; 
 		for ( int i = 0 ; i < dims; i++ )
 		{ phenotype.motility.motility_vector()[i] = 0.0; }
@@ -369,7 +369,7 @@ Cell::Cell(const CoreEntityParameters& core_parameters)
 {
 	// use the cell defaults; 
 	
-	type() = cell_defaults.type;
+	set_type( cell_defaults.type );
 	type_name = cell_defaults.name; 
 	
 	custom_data = cell_defaults.custom_data; 
@@ -472,7 +472,7 @@ void Cell::start_death( int death_model_index )
 	phenotype.secretion.scale_all_uptake_by_factor( 0.10 );
 		
 	// turn off motility.
-	phenotype.motility.is_motile() = false; 
+	phenotype.motility.set_is_motile( false ); 
 	int dims = phenotype.motility.restrict_to_2D() ? 2 : 3;
 	for ( int i = 0 ; i < dims ; i++ )
 	{ phenotype.motility.motility_vector()[i] = 0.0; }
@@ -619,8 +619,8 @@ Cell* Cell::divide( )
 	if( !get_container()->underlying_mesh().is_position_valid(position()[0], position()[1], is_2d ? 0.0 : position()[2]))
 	{
 		is_out_of_domain() = true;
-		is_active() = false;
-		is_movable() = false;
+		set_is_active( false );
+		set_is_movable( false );
 	}	
 	 
 	update_voxel_in_container();
@@ -743,7 +743,7 @@ double& Cell::get_total_volume(void)
 
 void Cell::turn_off_reactions(double dt)
 {	
-	is_active() = false;
+	set_is_active( false );
 
 	for(int i=0;i< phenotype.secretion.pMicroenvironment->number_of_densities();i++)
 	{
@@ -775,7 +775,7 @@ void Cell::die()
 void Cell::copy_data(Cell* copy_me)
 {
 	// phenotype=copyMe->phenotype; //it is taken care in set_phenotype
-	type() = copy_me->type();
+	set_type( copy_me->type() );
 	type_name = copy_me->type_name; 
 	
 	custom_data = copy_me->custom_data; 
@@ -830,7 +830,7 @@ Cell* create_cell( Cell_Definition& cd )
 	Cell* pNew = create_cell(cd.functions.instantiate_cell); 
 	
 	// use the cell defaults; 
-	pNew->type() = cd.type;
+	pNew->set_type( cd.type );
 	pNew->type_name = cd.name; 
 	
 	pNew->custom_data = cd.custom_data; 
@@ -841,7 +841,7 @@ Cell* create_cell( Cell_Definition& cd )
 	if (pNew->phenotype.intracellular)
 		pNew->phenotype.intracellular->start();
 
-	pNew->is_movable() = cd.is_movable; //  true;
+	pNew->set_is_movable( cd.is_movable ); //  true;
 	pNew->is_out_of_domain() = false;
 	
 	pNew->assign_orientation();
@@ -866,7 +866,7 @@ void Cell::convert_to_cell_definition( Cell_Definition& cd )
 	// remove_all_attackers();
 
 	// use the cell defaults; 
-	type() = cd.type;
+	set_type( cd.type );
 	type_name = cd.name; 
 	
 	custom_data = cd.custom_data; // this is kinda risky since users may want to be updating custom_data throughout
@@ -1050,8 +1050,8 @@ void Cell::ingest_cell( Cell* pCell_to_eat )
 			pCell_to_eat->functions.volume_update_function = NULL; 
 
 			// set cell as unmovable and non-secreting 
-			pCell_to_eat->is_movable() = false; 
-			pCell_to_eat->is_active() = false; 
+			pCell_to_eat->set_is_movable( false ); 
+			pCell_to_eat->set_is_active( false ); 
 
 			// absorb all the volume(s)
 
@@ -1319,8 +1319,8 @@ void Cell::fuse_cell( Cell* pCell_to_fuse )
 			// pCell_to_eat->remove_all_attached_cells();
 			
 			// set cell as unmovable and non-secreting 
-			pCell_to_fuse->is_movable() = false; 
-			pCell_to_fuse->is_active() = false;
+			pCell_to_fuse->set_is_movable( false ); 
+			pCell_to_fuse->set_is_active( false );
 		}
 
 	}
@@ -1373,8 +1373,8 @@ void Cell::lyse_cell( void )
 	set_total_volume( 0.0 );
 
 	// set cell as unmovable and non-secreting 
-	is_movable() = false; 
-	is_active() = false;
+	set_is_movable( false ); 
+	set_is_active( false );
 
 	return; 
 }
@@ -1785,7 +1785,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 			int number_of_cell_defs = cell_definition_indices_by_name.size(); 
 
 			// motility 
-			pCD->phenotype.motility.is_motile() = false; 
+			pCD->phenotype.motility.set_is_motile( false ); 
 			for (int i = 0; i < number_of_substrates; i++ )
 			{ pCD->phenotype.motility.chemotactic_sensitivities()[i] = 0.0; }
 			pCD->functions.update_migration_bias = NULL; 
@@ -1832,7 +1832,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 		<< std::endl; 
 		pCD->functions.set_orientation = up_orientation; 
 		pCD->phenotype.geometry.polarity = 1.0; 
-		pCD->phenotype.motility.restrict_to_2D() = true; 
+		pCD->phenotype.motility.set_restrict_to_2D( true ); 
 	}
 	
 	// make sure phenotype.secretions are correctly sized 
@@ -2419,7 +2419,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 
 		node_mech = node.child( "maximum_number_of_attachments" );
 		if ( node_mech )
-		{ pM->maximum_number_of_attachments() = xml_get_my_int_value( node_mech ); }
+		{ pM->set_maximum_number_of_attachments( xml_get_my_int_value( node_mech ) ); }
 	}
 	
 	// motility 
@@ -2448,21 +2448,21 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 			pugi::xml_node node_mot1 = node_mot.child( "enabled" ); 
 			if( node_mot1 )
 			{
-				pMot->is_motile() = xml_get_my_bool_value( node_mot1 ); 
+				pMot->set_is_motile( xml_get_my_bool_value( node_mot1 ) ); 
 			}
 			
 			// restrict to 2D? 
 			node_mot1 = node_mot.child( "use_2D" ); 
 			if( node_mot1 )
 			{
-				pMot->restrict_to_2D() = xml_get_my_bool_value( node_mot1 ); 
+				pMot->set_restrict_to_2D( xml_get_my_bool_value( node_mot1 ) ); 
 			}
 			
 			if( microenvironment_i()->simulate_2D() && pMot->restrict_to_2D() == false )
 			{
 				std::cout << "Note: Overriding to set cell motility for " << pCD->name << " to 2D based on " 
 						  << "microenvironment domain settings ... " << std::endl; 				
-				pMot->restrict_to_2D() = true; 
+				pMot->set_restrict_to_2D( true ); 
 			}
 			
 			// automated chemotaxis setup 
@@ -2478,7 +2478,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 				// search for the right chemo index 
 				
 				std::string substrate_name = xml_get_string_value( node_mot1 , "substrate" ); 
-				pMot->chemotaxis_index() = microenvironment_i()->find_density_index( substrate_name ); 
+				pMot->set_chemotaxis_index( microenvironment_i()->find_density_index( substrate_name ) ); 
 				if( pMot->chemotaxis_index() < 0)
 				{
 					std::cout << __FUNCTION__ << ": Error: parsing phenotype:motility:options:chemotaxis:  invalid substrate" << std::endl; 
@@ -2499,7 +2499,7 @@ Cell_Definition* initialize_cell_definition_from_pugixml( pugi::xml_node cd_node
 				
 				// set the direction 
 				
-				pMot->chemotaxis_direction() = xml_get_int_value( node_mot1 , "direction" ); 
+				pMot->set_chemotaxis_direction( xml_get_int_value( node_mot1 , "direction" ) ); 
 				
 				// std::cout << pMot->chemotaxis_direction << " * grad( " << actual_name << " )" << std::endl; 
 

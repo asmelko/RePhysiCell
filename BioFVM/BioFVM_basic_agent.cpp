@@ -286,9 +286,14 @@ int& Basic_Agent::index()
 	return index_;
 }
 
-bool& Basic_Agent::is_active()
+bool Basic_Agent::is_active()
 {
 	return is_active_;
+}
+
+void Basic_Agent::set_is_active(bool value)
+{
+	is_active_ = value;
 }
 
 double* Basic_Agent::secretion_rates()

@@ -127,15 +127,6 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 	bool time_for_phenotype = time_since_last_phenotype > phenotype_threshold;
 	bool time_for_mechanics = time_since_last_mechanics > mechanics_threshold;
 
-	#pragma omp parallel for 
-	for( int i=0; i < (*all_cells).size(); i++ )
-	{
-		if( (*all_cells)[i]->is_out_of_domain() == false )
-		{
-			(*all_cells)[i]->phenotype.secretion.advance( (*all_cells)[i], (*all_cells)[i]->phenotype , diffusion_dt_ );
-		}
-	}
-
 	// intracellular update. called for every diffusion_dt, but actually depends on the intracellular_dt of each cell (as it can be noisy)
 	update_all_cells_intracellular();
 	
@@ -197,7 +188,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		
 		// update velocities 
 		
-		mechanics_environment_i()->compute_velocities(time_since_last_mechanics);
+		mechanics_env_.compute_velocities(time_since_last_mechanics);
 
 
 		// new March 2023: 
@@ -205,7 +196,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 
 		if( PhysiCell_settings.disable_automated_spring_adhesions == false )
 		{
-			mechanics_environment_i()->compute_spring_attachments(time_since_last_mechanics);
+			mechanics_env_.compute_spring_attachments(time_since_last_mechanics);
 		}
 
 		// new March 2022: 
@@ -218,13 +209,13 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		}
 		// super-critical to performance! clear the "dummy" cells from phagocytosis / fusion
 		// dummy cells of size zero are left ot interact mechanically, etc. 
-		mechanics_environment_i()->remove_flagged_cells(delete_cell);
+		mechanics_env_.remove_flagged_cells(delete_cell);
 		
 		// update positions 
-		mechanics_environment_i()->update_positions(time_since_last_mechanics);
+		mechanics_env_.update_positions(time_since_last_mechanics);
 		
 		// Update cell indices in the container
-		mechanics_environment_i()->update_container();
+		mechanics_env_.update_container();
 		microenvironment_i()->update_container();
 
 		time_since_last_mechanics = 0.0; // reset and then increment below for next cycle

@@ -1541,7 +1541,7 @@ int recreate_sim_state(std::string filename, Microenvironment_Interface& M,
             pCell = create_cell( *pCD );
 
             pCell->ID() = cell_ID;
-            pCell->type() = cell_type;
+            pCell->set_type( cell_type );
             pCell->phenotype.volume.total = cell_vol;
 
             pCell->assign_position(position[0], position[1], position[2]);
@@ -1800,7 +1800,7 @@ int recreate_sim_state(std::string filename, Microenvironment_Interface& M,
             pCell->phenotype.mechanics.attachment_rate() = params[1];
             pCell->phenotype.mechanics.detachment_rate() = params[2];
             pCell->phenotype.mechanics.relative_maximum_adhesion_distance() = params[3];
-            pCell->phenotype.mechanics.maximum_number_of_attachments() = (int)params[4];
+            pCell->phenotype.mechanics.set_maximum_number_of_attachments( (int)params[4] );
         }
 
         
@@ -1812,7 +1812,7 @@ int recreate_sim_state(std::string filename, Microenvironment_Interface& M,
             std::cout << "pCell->phenotype.motility.is_motile = " << (bool)dTemp << std::endl;
         }
         if (create_cells)
-        { pCell->phenotype.motility.is_motile() = (bool)dTemp; }
+        { pCell->phenotype.motility.set_is_motile( (bool)dTemp ); }
 
         fread(&dTemp, sizeof(double), 1, fp);
         if (debug_print)
@@ -1858,13 +1858,13 @@ int recreate_sim_state(std::string filename, Microenvironment_Interface& M,
         if (debug_print)
         { std::cout << "pCell->phenotype.motility.chemotaxis_index = " << (int)dTemp <<std::endl; }
         if (create_cells)
-        { pCell->phenotype.motility.chemotaxis_index() = (int)dTemp; }
+        { pCell->phenotype.motility.set_chemotaxis_index( (int)dTemp ); }
 
         fread(&dTemp, sizeof(double), 1, fp);
         if (debug_print)
         { std::cout << "pCell->phenotype.motility.chemotaxis_direction() = " << (int)dTemp <<std::endl; }
         if (create_cells)
-        { pCell->phenotype.motility.chemotaxis_direction() = (int)dTemp; }
+        { pCell->phenotype.motility.set_chemotaxis_direction( (int)dTemp ); }
 
         // rwh - is this correct?
         for (int idx=0; idx < m_densities; idx++)

@@ -72,9 +72,14 @@
 #endif
  
 #include <sys/stat.h>
+#include <stdexcept>
 #include "./PhysiCell_settings.h"
 #include "../core/PhysiCell_cell.h"
 #include "../core/PhysiCell_main_core_implementation.h"
+
+#ifdef CMAKE_BUILD
+	#include "../external/physicore-adapter/physicore_implementation.h"
+#endif
 
 using namespace BioFVM; 
 
@@ -105,6 +110,26 @@ bool read_PhysiCell_config_file( std::string filename )
 	return true;
 }
 
+void load_biofvm_implementation()
+{
+	if (CoreImplementation::get_instance() != nullptr)
+		return;
+
+#ifdef CMAKE_BUILD
+	auto implementation = physicell_config_root.child("microenvironment_setup").attribute("implementation");
+	std::string impl_str = implementation.empty() ? "legacy" : implementation.as_string();
+	if (impl_str == "physicore")
+	{
+		std::cout << "Using BioFVM physicore implementation." << std::endl;
+		CoreImplementation::set_instance( new BioFVM::physicore_implementation() );
+		return;
+	}
+	if (impl_str != "legacy")
+		throw std::invalid_argument("Unknown BioFVM implementation: " + impl_str);
+#endif
+	CoreImplementation::set_instance( new MainCoreImplementation() );
+}
+
 bool load_PhysiCell_config_file( std::string filename )
 {
 	if (!read_PhysiCell_config_file( filename ))
@@ -114,10 +139,7 @@ bool load_PhysiCell_config_file( std::string filename )
 	
 	// now read the microenvironment (optional) 
 
-	if (CoreImplementation::get_instance() == nullptr)
-	{
-		CoreImplementation::set_instance( new MainCoreImplementation() );
-	}
+	load_biofvm_implementation();
 	
 	if( !microenvironment_i()->setup_microenvironment_from_XML( filename ) )
 	{

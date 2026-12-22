@@ -80,8 +80,11 @@ public:
 	int& index() override
 	{ return basic_agent_->index(); }
 
-	bool& is_active() override
+	bool is_active() override
 	{ return basic_agent_->is_active(); }
+
+	void set_is_active(bool value) override
+	{ basic_agent_->set_is_active(value); }
 
 	double* secretion_rates() override
 	{ return basic_agent_->secretion_rates(); }
@@ -121,8 +124,11 @@ public:
 
 	// ---- Mechanics_Agent_Interface -------------------------------------------
 
-	int& type() override
+	int type() override
 	{ return mechanics_agent_->type(); }
+
+	void set_type(int value) override
+	{ mechanics_agent_->set_type(value); }
 
 	double* velocity() override
 	{ return mechanics_agent_->velocity(); }
@@ -130,8 +136,11 @@ public:
 	double& radius() override
 	{ return mechanics_agent_->radius(); }
 
-	bool& is_movable() override
+	bool is_movable() override
 	{ return mechanics_agent_->is_movable(); }
+
+	void set_is_movable(bool value) override
+	{ mechanics_agent_->set_is_movable(value); }
 
 	bool& is_out_of_domain() override
 	{ return mechanics_agent_->is_out_of_domain(); }
@@ -145,8 +154,11 @@ public:
 	double& cell_BM_repulsion_strength() override
 	{ return mechanics_agent_->cell_BM_repulsion_strength(); }
 
-	bool& is_motile() override
+	bool is_motile() override
 	{ return mechanics_agent_->is_motile(); }
+
+	void set_is_motile(bool value) override
+	{ mechanics_agent_->set_is_motile(value); }
 
 	double& persistence_time() override
 	{ return mechanics_agent_->persistence_time(); }
@@ -163,14 +175,23 @@ public:
 	double* motility_vector() override
 	{ return mechanics_agent_->motility_vector(); }
 
-	bool& restrict_to_2d() override
+	bool restrict_to_2d() override
 	{ return mechanics_agent_->restrict_to_2d(); }
 
-	int& chemotaxis_index() override
+	void set_restrict_to_2d(bool value) override
+	{ mechanics_agent_->set_restrict_to_2d(value); }
+
+	int chemotaxis_index() override
 	{ return mechanics_agent_->chemotaxis_index(); }
 
-	int& chemotaxis_direction() override
+	void set_chemotaxis_index(int value) override
+	{ mechanics_agent_->set_chemotaxis_index(value); }
+
+	int chemotaxis_direction() override
 	{ return mechanics_agent_->chemotaxis_direction(); }
+
+	void set_chemotaxis_direction(int value) override
+	{ mechanics_agent_->set_chemotaxis_direction(value); }
 
 	double* chemotactic_sensitivities() override
 	{ return mechanics_agent_->chemotactic_sensitivities(); }
@@ -187,8 +208,11 @@ public:
 	double& relative_maximum_adhesion_distance() override
 	{ return mechanics_agent_->relative_maximum_adhesion_distance(); }
 
-	int& maximum_number_of_attachments() override
+	int maximum_number_of_attachments() override
 	{ return mechanics_agent_->maximum_number_of_attachments(); }
+
+	void set_maximum_number_of_attachments(int value) override
+	{ mechanics_agent_->set_maximum_number_of_attachments(value); }
 
 	double& attachment_elastic_constant() override
 	{ return mechanics_agent_->attachment_elastic_constant(); }

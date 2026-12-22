@@ -22,14 +22,16 @@ public:
 	// mech_agent_data — direct fields
 	// ========================================================================
 	
-	virtual int& type() = 0;
+	virtual int type() = 0;
+	virtual void set_type(int) = 0;
 
 	/** @brief At least two velocity components in 2D, or three in 3D. */
 	virtual double* velocity() = 0;
 
 	virtual double& radius() = 0;
 
-	virtual bool& is_movable() = 0;
+	virtual bool is_movable() = 0;
+	virtual void set_is_movable(bool) = 0;
 
 	virtual bool& is_out_of_domain() = 0;
 
@@ -47,7 +49,8 @@ public:
 	// base_motility_data
 	// ========================================================================
 
-	virtual bool& is_motile() = 0;
+	virtual bool is_motile() = 0;
+	virtual void set_is_motile(bool) = 0;
 	virtual double& persistence_time() = 0;
 	virtual double& migration_speed() = 0;
 
@@ -59,10 +62,13 @@ public:
 	/** @brief At least two motility-vector components in 2D, or three in 3D. */
 	virtual double* motility_vector() = 0;
 
-	virtual bool& restrict_to_2d() = 0;
+	virtual bool restrict_to_2d() = 0;
+	virtual void set_restrict_to_2d(bool) = 0;
 
-	virtual int& chemotaxis_index() = 0;
-	virtual int& chemotaxis_direction() = 0;
+	virtual int chemotaxis_index() = 0;
+	virtual void set_chemotaxis_index(int) = 0;
+	virtual int chemotaxis_direction() = 0;
+	virtual void set_chemotaxis_direction(int) = 0;
 
 	/** @brief Pointer to the start of this agent's chemotactic-sensitivity values (one per substrate). */
 	virtual double* chemotactic_sensitivities() = 0;
@@ -81,7 +87,8 @@ public:
 
 	virtual double& relative_maximum_adhesion_distance() = 0;
 
-	virtual int& maximum_number_of_attachments() = 0;
+	virtual int maximum_number_of_attachments() = 0;
+	virtual void set_maximum_number_of_attachments(int) = 0;
 	virtual double& attachment_elastic_constant() = 0;
 	virtual double& attachment_rate() = 0;
 	virtual double& detachment_rate() = 0;
