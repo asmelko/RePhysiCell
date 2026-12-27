@@ -104,15 +104,15 @@ int writePov(std::vector<Cell*> all_cells, double timepoint, double scale)
 			else
 				_nameCore="MISC";
 		}
-		else if(all_cells[i]->type==TUMOR_TYPE)
+		else if(all_cells[i]->type()==TUMOR_TYPE)
 			_nameCore="LIVE";
-		else if(all_cells[i]->type==VESSEL_TYPE)
+		else if(all_cells[i]->type()==VESSEL_TYPE)
 			_nameCore="ENDO";
 		else
 			_nameCore="MISC";
 		const double z = microenvironment_i()->simulate_2D() ? 0.0 : all_cells[i]->position()[2];
 		std::string center= "<" + std::to_string(all_cells[i]->position()[0]/scale) + "," + std::to_string(all_cells[i]->position()[1]/scale) +","+ std::to_string(z/scale) +">";
-		std::string core = "sphere {\n\t" + center + "\n\t " + std::to_string( all_cells[i]->phenotype.geometry.radius/scale) + "\n\t FinishMacro ( " + center +","+ _nameCore+ "Finish,"+ _nameCore + "*1)\n}\n";
+		std::string core = "sphere {\n\t" + center + "\n\t " + std::to_string( all_cells[i]->phenotype.geometry.radius()/scale) + "\n\t FinishMacro ( " + center +","+ _nameCore+ "Finish,"+ _nameCore + "*1)\n}\n";
 		povFile<< core;		
 	}
 	
@@ -136,7 +136,7 @@ int writeCellReport(std::vector<Cell*> all_cells, double timepoint)
 		// phenotype_code = phases.size()>0?all_cells[i]->phenotype.cycle.phases[all_cells[i]->phenotype.current_phase_index].code:-1;
 		const double z = microenvironment_i()->simulate_2D() ? 0.0 : all_cells[i]->position()[2];
 		povFile<<i<<"\t"<<all_cells[i]->ID()<<"\t"<<all_cells[i]->position()[0]<<"\t" << all_cells[i]->position()[1] <<"\t"<< z <<"\t";
-		povFile<<all_cells[i]->phenotype.geometry.radius<<"\t"<<all_cells[i]->phenotype.volume.total<<"\t"<<all_cells[i]->phenotype.volume.nuclear_fluid
+		povFile<<all_cells[i]->phenotype.geometry.radius()<<"\t"<<all_cells[i]->phenotype.volume.total<<"\t"<<all_cells[i]->phenotype.volume.nuclear_fluid
 		<<"\t"<<all_cells[i]->phenotype.volume.nuclear_solid<<"\t"<<all_cells[i]->phenotype.volume.cytoplasmic_fluid<<"\t"<<
 		all_cells[i]->phenotype.volume.cytoplasmic_solid<<"\t"<<all_cells[i]->phenotype.volume.calcified_fraction<<"\t"<<phenotype_code<< 
 		// "\t"<< all_cells[i]->phenotype.cycle.phases[all_cells[i]->phenotype.current_phase_index].elapsed_time <<std::endl;		
@@ -201,7 +201,7 @@ void log_output(double t, int output_index, Microenvironment_Interface& M, std::
 	filename.resize( strlen( filename.c_str() ) ); 
 	// std::cout << "\tWriting to file " << filename << " ... " << std::endl; 
 	// microenvironment.write_to_matlab( filename ); 
-	
+
 	return;
 }
 

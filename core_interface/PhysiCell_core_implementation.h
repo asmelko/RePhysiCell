@@ -5,13 +5,14 @@
 
 #include "PhysiCell_core_entity_interface.h"
 #include "../BioFVM/BioFVM_microenvironment_interface.h"
+#include "../mechanics/PhysiCell_mechanics_environment_interface.h"
 
 namespace PhysiCell {
 
 class Cell;
 
 /**
- * @brief Abstract factory for the simulation core (BioFVM).
+ * @brief Abstract factory for the whole simulation core (BioFVM + mechanics).
  *
  * A concrete subclass is installed once at simulation startup via set_instance().
  */
@@ -24,6 +25,9 @@ public:
 
 	/** @brief Return the single active microenvironment. */
 	virtual BioFVM::Microenvironment_Interface* get_microenvironment() = 0;
+
+	/** @brief Return the single active mechanics environment. */
+	virtual Mechanics_Environment_Interface* get_mechanics_environment() = 0;
 
 	/** @brief Create the core entity backing a new cell; the cell takes ownership. */
 	virtual CoreEntity* create_core_entity(Cell* pCell,

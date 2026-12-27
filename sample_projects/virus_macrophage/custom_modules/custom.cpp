@@ -124,7 +124,7 @@ void create_cell_types( void )
 	pEpithelial->phenotype.molecular.fraction_released_at_death()[ nInterferon ] = 0;
 	pEpithelial->phenotype.molecular.fraction_transferred_when_ingested()[ nInterferon ] = 0; 		
 */		
-	pMacrophage->phenotype.mechanics.cell_cell_adhesion_strength *= parameters.doubles( "macrophage_relative_adhesion" ); 
+	pMacrophage->phenotype.mechanics.cell_cell_adhesion_strength() *= parameters.doubles( "macrophage_relative_adhesion" ); 
 	pMacrophage->phenotype.molecular.fraction_released_at_death()[ virus_index ]= 0.0; 
 	pMacrophage->phenotype.molecular.fraction_transferred_when_ingested()[ virus_index ]= 0.0; 
 		
@@ -227,7 +227,7 @@ std::vector<std::string> my_coloring_function( Cell* pCell )
 	
 	std::vector<std::string> output = false_cell_coloring_cytometry(pCell); 
 		
-	if( pCell->phenotype.death.dead == false && pCell->type == 1 )
+	if( pCell->phenotype.death.dead == false && pCell->type() == 1 )
 	{
 		 output[0] = "black"; 
 		 output[2] = "black"; 
@@ -257,7 +257,7 @@ std::vector<std::string> viral_coloring_function( Cell* pCell )
 		 return output; 
 	}
 	
-	if( pCell->type != pMacrophage->type )
+	if( pCell->type() != pMacrophage->type )
 	{
 		output[0] = "blue"; 
 		output[2] = "darkblue"; 
@@ -306,7 +306,7 @@ std::vector<std::string> viral_coloring_function_bar( Cell* pCell )
 		 return output; 
 	}
 	
-	if( pCell->type != pMacrophage->type )
+	if( pCell->type() != pMacrophage->type )
 	{
 		output[0] = "blue"; 
 		output[2] = "darkblue"; 
@@ -343,37 +343,6 @@ std::vector<std::string> viral_coloring_function_bar( Cell* pCell )
 	return output; 
 }
 
-
-std::vector<Cell*> get_possible_neighbors( Cell* pCell )
-{
-	std::vector<Cell*> neighbors = {}; 
-
-	// First check the neighbors in my current voxel
-	std::vector<Cell*>::iterator neighbor;
-	std::vector<Cell*>::iterator end =
-		pCell->get_container()->agent_grid[pCell->get_current_mechanics_voxel_index()].end();
-	for( neighbor = pCell->get_container()->agent_grid[pCell->get_current_mechanics_voxel_index()].begin(); neighbor != end; ++neighbor)
-	{ neighbors.push_back( *neighbor ); }
-
-	std::vector<int>::iterator neighbor_voxel_index;
-	std::vector<int>::iterator neighbor_voxel_index_end = 
-		pCell->get_container()->underlying_mesh.moore_connected_voxel_indices[pCell->get_current_mechanics_voxel_index()].end();
-
-	for( neighbor_voxel_index = 
-		pCell->get_container()->underlying_mesh.moore_connected_voxel_indices[pCell->get_current_mechanics_voxel_index()].begin();
-		neighbor_voxel_index != neighbor_voxel_index_end; 
-		++neighbor_voxel_index )
-	{
-		if(!is_neighbor_voxel(pCell, pCell->get_container()->underlying_mesh.voxels[pCell->get_current_mechanics_voxel_index()].center, pCell->get_container()->underlying_mesh.voxels[*neighbor_voxel_index].center, *neighbor_voxel_index))
-			continue;
-		end = pCell->get_container()->agent_grid[*neighbor_voxel_index].end();
-		for(neighbor = pCell->get_container()->agent_grid[*neighbor_voxel_index].begin();neighbor != end; ++neighbor)
-		{ neighbors.push_back( *neighbor ); }
-	}
-	
-	return neighbors; 
-}
-
 void macrophage_function( Cell* pCell, Phenotype& phenotype, double dt )
 {
 	// bookkeeping 
@@ -391,14 +360,14 @@ void macrophage_function( Cell* pCell, Phenotype& phenotype, double dt )
 	// check for contact with a cell
 	
 	Cell* pTestCell = NULL; 
-	std::vector<Cell*> neighbors = get_possible_neighbors(pCell);
+	std::vector<Cell*> neighbors = pCell->nearby_cells();
 	
 //	for( int n=0; n < pCell->cells_in_my_container().size() ; n++ )
 	for( int n=0; n < neighbors.size() ; n++ )
 	{
 		pTestCell = neighbors[n]; 
 		// if it is not me and not a macrophage 
-		if( pTestCell != pCell && pTestCell->type != pMacrophage->type )
+		if( pTestCell != pCell && pTestCell->type() != pMacrophage->type )
 		{
 			// calculate distance to the cell 
 			const bool is_2d = microenvironment_i()->simulate_2D();
@@ -406,8 +375,8 @@ void macrophage_function( Cell* pCell, Phenotype& phenotype, double dt )
 			displacement -= to_vector3(pCell->position(), is_2d);
 			double distance = norm( displacement ); 
 			
-			double max_distance = pCell->phenotype.geometry.radius + 
-				pTestCell->phenotype.geometry.radius; 
+			double max_distance = pCell->phenotype.geometry.radius() + 
+				pTestCell->phenotype.geometry.radius(); 
 			max_distance *= 1.1; 
 			
 			// if it is not a macrophage, test for viral load 
@@ -525,10 +494,11 @@ void avoid_boundaries( Cell* pCell )
 	
 	if( near_edge )
 	{
-		for (int i=0; i < 3; i++ )
+		int dims = microenvironment_i()->simulate_2D() ? 2 : 3;
+		for (int i=0; i < dims; i++ )
 		{
-			pCell->velocity[i] = pCell->position()[i]; // move towards origin
-			pCell->velocity[i] *= avoid_speed; // move towards origin
+			pCell->velocity()[i] = pCell->position()[i]; // move towards origin
+			pCell->velocity()[i] *= avoid_speed; // move towards origin
 		}
 	}
 	

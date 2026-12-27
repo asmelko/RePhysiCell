@@ -252,13 +252,13 @@ std::vector<std::string> my_coloring_function( Cell* pCell )
 	static Cell_Definition* pPreyDef = find_cell_definition( "prey" ); 
 	static Cell_Definition* pPredDef = find_cell_definition( "predator" ); 
 	
-	if( pCell->type == pFarmerDef->type )
+	if( pCell->type() == pFarmerDef->type )
 	{ return { "grey", "black", "grey", "grey" }; } 
 	
-	if( pCell->type == pPreyDef->type )
+	if( pCell->type() == pPreyDef->type )
 	{ return { "blue", "black", "blue", "blue" }; } 
 
-	if( pCell->type == pPredDef->type )
+	if( pCell->type() == pPredDef->type )
 	{ return { "orange", "black", "orange", "orange" }; } 
 
 	return paint_by_number_cell_coloring(pCell); 
@@ -280,18 +280,20 @@ void weighted_motility_function( Cell* pCell, Phenotype& phenotype, double dt )
 	static int food_index = microenvironment.find_density_index( "food"); 
 	
 	// zero out the motility bias direction. use a pointer to make this easier 
-	std::vector<double>* pV = &phenotype.motility.migration_bias_direction; 
-	(*pV) = {0,0,0}; // pCell->position; 
+	double* pV = phenotype.motility.migration_bias_direction(); 
+	int dims = microenvironment_i()->simulate_2D() ? 2 : 3;
+	for (int i = 0; i < dims; ++i)
+	{ pV[i] = 0.0; }
 	//*pV *= -0.00001; 
  	
 	// v += prey_weight * grad(prey) 
-	axpy( pV, pCell->custom_data["prey_weight"] , pCell->nearest_gradient(prey_index) );
+	axpy( pV, pCell->custom_data["prey_weight"] , pCell->nearest_gradient(prey_index).data(), dims );
 	// v += predator_weight * grad(predator) 
-	axpy( pV, pCell->custom_data["predator_weight"] , pCell->nearest_gradient(predator_index) );
+	axpy( pV, pCell->custom_data["predator_weight"] , pCell->nearest_gradient(predator_index).data(), dims );
 	// v += food_weight * grad(food) 
-	axpy( pV, pCell->custom_data["food_weight"] , pCell->nearest_gradient(food_index) );
+	axpy( pV, pCell->custom_data["food_weight"] , pCell->nearest_gradient(food_index).data(), dims );
 	
-	normalize( pV ); 
+	normalize( pV, dims );
 }
 
 void avoid_boundaries( Cell* pCell )
@@ -324,10 +326,11 @@ void avoid_boundaries( Cell* pCell )
 	
 	if( near_edge )
 	{
-		for (int i=0; i < 3; i++ )
+		int dims = microenvironment_i()->simulate_2D() ? 2 : 3;
+		for (int i=0; i < dims; i++ )
 		{
-			pCell->velocity[i] = pCell->position()[i]; // move towards origin
-			pCell->velocity[i] *= avoid_speed; // move towards origin
+			pCell->velocity()[i] = pCell->position()[i]; // move towards origin
+			pCell->velocity()[i] *= avoid_speed; // move towards origin
 		}
 	}
 	
@@ -417,33 +420,6 @@ void wrap_boundaries( Cell* pCell )
 	return; 
 }
 
-std::vector<Cell*> get_possible_neighbors( Cell* pCell)
-{
-	std::vector<Cell*> neighbors = {};
-	
-	// First check the neighbors in my current voxel
-	std::vector<Cell*>::iterator neighbor;
-	std::vector<Cell*>::iterator end =
-		pCell->get_container()->agent_grid[pCell->get_current_mechanics_voxel_index()].end();
-		
-	for( neighbor = pCell->get_container()->agent_grid[pCell->get_current_mechanics_voxel_index()].begin(); neighbor != end; ++neighbor)
-	{ neighbors.push_back( *neighbor ); }
-	
-	std::vector<int>::iterator neighbor_voxel_index;
-	std::vector<int>::iterator neighbor_voxel_index_end
-		= pCell->get_container()->underlying_mesh.moore_connected_voxel_indices[pCell->get_current_mechanics_voxel_index()].end();
-	
-	for( neighbor_voxel_index = pCell->get_container()->underlying_mesh.moore_connected_voxel_indices[pCell->get_current_mechanics_voxel_index()].begin(); neighbor_voxel_index!= neighbor_voxel_index_end; ++neighbor_voxel_index)
-	{
-		if(!is_neighbor_voxel(pCell, pCell->get_container()->underlying_mesh.voxels[pCell->get_current_mechanics_voxel_index()].center, pCell->get_container()->underlying_mesh.voxels[*neighbor_voxel_index].center, *neighbor_voxel_index))
-		continue;
-		end = pCell->get_container()->agent_grid[*neighbor_voxel_index].end();
-		for(neighbor = pCell->get_container()->agent_grid[*neighbor_voxel_index].begin();neighbor != end; ++neighbor)
-		{ neighbors.push_back( *neighbor ); }
-	}
-	return neighbors;
-}	
-
 /* prey functions */ 
 
 void prey_phenotype_function( Cell* pCell, Phenotype& phenotype, double dt )
@@ -495,14 +471,14 @@ void predator_phenotype_function( Cell* pCell, Phenotype& phenotype, double dt )
 	
 	// see who is nearby 
 	
-	std::vector<Cell*> nearby = get_possible_neighbors( pCell); 
+	std::vector<Cell*> nearby = pCell->nearby_cells();
 	
 	for( int i=0 ; i < nearby.size() ; i++ )
 	{
 		Cell* pC = nearby[i]; 
 		// is it prey ? 
 		
-		if( pC->type == pPreyDef->type )
+		if( pC->type() == pPreyDef->type )
 		{
 			bool eat_it = true; 
 			// in range? 
@@ -510,7 +486,7 @@ void predator_phenotype_function( Cell* pCell, Phenotype& phenotype, double dt )
 			std::vector<double> displacement = to_vector3(pC->position(), is_2d);
 			displacement -= to_vector3(pCell->position(), is_2d);
 			double distance = norm( displacement ); 
-			if( distance > pCell->phenotype.geometry.radius + pC->phenotype.geometry.radius 
+			if( distance > pCell->phenotype.geometry.radius() + pC->phenotype.geometry.radius()
 				+ max_detection_distance )
 			{ eat_it = false; } 
 			

@@ -155,7 +155,7 @@ void create_cell_types( void )
 	cell_defaults.phenotype.motility.restrict_to_2D = true; // true; 
 	
 	// set to no motility for cancer cells 
-	cell_defaults.phenotype.motility.is_motile = false; 
+	cell_defaults.phenotype.motility.is_motile() = false; 
 
 	// turn the default cycle model to live,
 	// so it's easier to turn off proliferation
@@ -188,7 +188,7 @@ void setup_microenvironment( void )
 void setup_tissue( void )
 {
 	// place a bacterial colony at the center 
-	double cell_radius = cell_defaults.phenotype.geometry.radius; 
+	double cell_radius = cell_defaults.phenotype.geometry.radius(); 
 	double cell_spacing = 0.95 * 2.0 * cell_radius; 
 	double colony_radius = parameters.doubles("colony_radius");
 	

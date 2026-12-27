@@ -107,6 +107,9 @@ COMPILE_COMMAND := $(CC) $(CFLAGS) $(LIBFBA_CFLAGS) $(DEPFLAGS)
 BioFVM_OBJECTS := BioFVM_vector.o BioFVM_mesh.o BioFVM_microenvironment.o BioFVM_solvers.o BioFVM_matlab.o \
 BioFVM_utilities.o BioFVM_basic_agent.o BioFVM_MultiCellDS.o BioFVM_agent_container.o
 
+Mechanics_OBJECTS := PhysiCell_mechanics_agent.o PhysiCell_mechanics_environment.o PhysiCell_mechanics_functions.o \
+PhysiCell_mechanics_standard_models.o
+
 PhysiCell_core_OBJECTS := PhysiCell_phenotype.o PhysiCell_cell_container.o PhysiCell_standard_models.o \
 PhysiCell_cell.o PhysiCell_custom.o PhysiCell_utilities.o PhysiCell_constants.o PhysiCell_basic_signaling.o \
 PhysiCell_signal_behavior.o PhysiCell_rules.o PhysiCell_core_implementation.o PhysiCell_main_core_implementation.o \
@@ -124,7 +127,7 @@ PhysiCell_custom_module_OBJECTS := ecoli_acetic_switch.o
 pugixml_OBJECTS := pugixml.o
 
 PhysiCell_OBJECTS := $(BioFVM_OBJECTS)  $(pugixml_OBJECTS) $(PhysiCell_core_OBJECTS) $(PhysiCell_module_OBJECTS)
-ALL_OBJECTS := $(PhysiCell_OBJECTS) $(PhysiCell_custom_module_OBJECTS) $(FBA_addon_OBJECTS) 
+ALL_OBJECTS := $(PhysiCell_OBJECTS) $(PhysiCell_custom_module_OBJECTS) $(Mechanics_OBJECTS) $(FBA_addon_OBJECTS) 
 
 # compile the project
 
@@ -185,6 +188,20 @@ PhysiCell_geometry.o: ./modules/PhysiCell_geometry.cpp
 
 PhysiCell_rules.o: ./core/PhysiCell_rules.cpp
 	$(COMPILE_COMMAND) -c ./core/PhysiCell_rules.cpp
+
+# Mechanics components
+
+PhysiCell_mechanics_agent.o: ./mechanics/PhysiCell_mechanics_agent.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_agent.cpp
+
+PhysiCell_mechanics_environment.o: ./mechanics/PhysiCell_mechanics_environment.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_environment.cpp
+
+PhysiCell_mechanics_functions.o: ./mechanics/PhysiCell_mechanics_functions.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_functions.cpp
+
+PhysiCell_mechanics_standard_models.o: ./mechanics/PhysiCell_mechanics_standard_models.cpp
+	$(COMPILE_COMMAND) -c ./mechanics/PhysiCell_mechanics_standard_models.cpp 
 
 # BioFVM core components (needed by PhysiCell)
 

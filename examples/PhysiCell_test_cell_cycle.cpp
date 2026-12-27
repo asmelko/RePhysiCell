@@ -101,7 +101,7 @@ int write_test_report(std::vector<Cell*> all_cells, double timepoint)
         phenotype_code=all_cells[i]->phenotype.cycle.current_phase().code;
         const double z = microenvironment_i()->simulate_2D() ? 0.0 : all_cells[i]->position()[2];
         outputFile<<i<<"\t"<<all_cells[i]->ID()<<"\t"<<all_cells[i]->position()[0]<<"\t" << all_cells[i]->position()[1] <<"\t"<< z <<"\t";
-        outputFile<<all_cells[i]->phenotype.geometry.radius<<"\t"<<phenotype_code<< "\t"<< all_cells[i]->
+        outputFile<<all_cells[i]->phenotype.geometry.radius()<<"\t"<<phenotype_code<< "\t"<< all_cells[i]->
         phenotype.cycle.data.elapsed_time_in_phase <<std::endl;
          
         // std::cout<<"Cell ID #"<<all_cells[i]->ID<<" position: "<< all_cells[i]->position()<<std::endl;

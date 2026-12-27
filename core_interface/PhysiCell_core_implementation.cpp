@@ -14,6 +14,15 @@ void CoreImplementation::set_instance(CoreImplementation* implementation)
 	instance_ = implementation;
 }
 
+Mechanics_Environment_Interface* mechanics_environment_i()
+{
+	if (CoreImplementation::get_instance() == nullptr)
+	{
+		return nullptr;
+	}
+	return CoreImplementation::get_instance()->get_mechanics_environment();
+}
+
 } // namespace PhysiCell
 
 namespace BioFVM {

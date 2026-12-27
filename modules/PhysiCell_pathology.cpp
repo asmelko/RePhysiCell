@@ -622,7 +622,7 @@ void SVG_plot(std::string filename, Microenvironment_Interface &M, double z_slic
 	{
 		Cell* pC = (*all_cells)[i]; // global_cell_list[i]; 
 
-		if( fabs( (microenvironment_i()->simulate_2D() ? 0.0 : pC->position()[2]) - z_slice ) < pC->phenotype.geometry.radius )
+		if( fabs( (microenvironment_i()->simulate_2D() ? 0.0 : pC->position()[2]) - z_slice ) < pC->phenotype.geometry.radius())
 		{
 			os << "   <g id=\"cell" << pC->ID() << "\" "
 			   << "type=\"" << pC->type_name << "\" "; // new April 2022
@@ -763,7 +763,7 @@ void SVG_plot(std::string filename, Microenvironment_Interface &M, double z_slic
 
 void standard_agent_SVG(std::ofstream& os, PhysiCell::Cell* pC, double z_slice, std::vector<std::string> (*cell_coloring_function)(Cell*), double X_lower, double Y_lower) {
 
-	double r = pC->phenotype.geometry.radius ; 
+	double r = pC->phenotype.geometry.radius(); 
 	double rn = pC->phenotype.geometry.nuclear_radius ; 
 	double z = fabs( (microenvironment_i()->simulate_2D() ? 0.0 : pC->position()[2]) - z_slice);
 
@@ -1740,8 +1740,8 @@ std::vector<std::string> paint_by_number_cell_coloring( Cell* pCell )
 	// paint by number -- by cell type 
 	
 	std::string interior_color = "white"; 
-	if( pCell->type < 13 )
-	{ interior_color = colors[ pCell->type ]; }
+	if( pCell->type() < 13 )
+	{ interior_color = colors[ pCell->type() ]; }
 	
 	output[0] = interior_color; // set cytoplasm color 
 	

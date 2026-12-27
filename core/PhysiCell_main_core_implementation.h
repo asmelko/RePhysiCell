@@ -5,11 +5,12 @@
 
 namespace PhysiCell {
 
-/** @brief The original (legacy) BioFVM implementation. */
+/** @brief The original (legacy) BioFVM and mechanics implementation. */
 class MainCoreImplementation : public CoreImplementation
 {
 public:
 	BioFVM::Microenvironment_Interface* get_microenvironment() override;
+	Mechanics_Environment_Interface* get_mechanics_environment() override;
 	CoreEntity* create_core_entity(Cell* pCell,
 		const CoreEntityParameters& parameters = CoreEntityParameters()) override;
 	std::vector<Cell*>* get_all_cells() override;

@@ -79,12 +79,11 @@ namespace PhysiCell{
 
 std::vector<Cell*> *all_cells;
 
-Cell_Container::Cell_Container()
+Cell_Container::Cell_Container() : mechanics_env_(*mechanics_environment_i())
 {
 	all_cells = PhysiCell::CoreImplementation::get_instance()->get_all_cells();
 	boundary_condition_for_pushed_out_agents= PhysiCell_constants::default_boundary_condition_for_pushed_out_agents;
 	std::vector<Cell*> cells_ready_to_divide;
-	std::vector<Cell*> cells_ready_to_die;
 	
 	return; 
 }	
@@ -101,12 +100,8 @@ void Cell_Container::initialize(double x_start, double x_end, double y_start, do
 	all_cells = PhysiCell::CoreImplementation::get_instance()->get_all_cells();
 	boundary_condition_for_pushed_out_agents= PhysiCell_constants::default_boundary_condition_for_pushed_out_agents;
 	std::vector<Cell*> cells_ready_to_divide;
-	std::vector<Cell*> cells_ready_to_die;
 
-	underlying_mesh.resize(x_start, x_end, y_start, y_end, z_start, z_end , dx, dy, dz);
-	agent_grid.resize(underlying_mesh.voxels.size());
-	max_cell_interactive_distance_in_voxel.resize(underlying_mesh.voxels.size(), 0.0);
-	agents_in_outer_voxels.resize(6);
+	mechanics_env_.initialize(x_start, x_end, y_start, y_end, z_start, z_end, dx, dy, dz);
 	
 	return; 
 }
@@ -135,7 +130,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 	#pragma omp parallel for 
 	for( int i=0; i < (*all_cells).size(); i++ )
 	{
-		if( (*all_cells)[i]->is_out_of_domain == false )
+		if( (*all_cells)[i]->is_out_of_domain() == false )
 		{
 			(*all_cells)[i]->phenotype.secretion.advance( (*all_cells)[i], (*all_cells)[i]->phenotype , diffusion_dt_ );
 		}
@@ -151,7 +146,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		#pragma omp parallel for 
 		for( int i=0; i < (*all_cells).size(); i++ )
 		{
-			if( (*all_cells)[i]->is_out_of_domain == false )
+			if( (*all_cells)[i]->is_out_of_domain() == false )
 			{
 				(*all_cells)[i]->advance_bundled_phenotype_functions( time_since_last_phenotype ); 
 			}
@@ -162,14 +157,10 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		{
 			cells_ready_to_divide[i]->divide();
 		}
-		for( int i=0; i < cells_ready_to_die.size(); i++ )
-		{	
-			cells_ready_to_die[i]->die();	
-		}
+		const std::size_t num_removed = mechanics_env_.remove_flagged_cells(delete_cell);
 		num_divisions_in_current_step+=  cells_ready_to_divide.size();
-		num_deaths_in_current_step+=  cells_ready_to_die.size();
+		num_deaths_in_current_step+= num_removed;
 		
-		cells_ready_to_die.clear();
 		cells_ready_to_divide.clear();
 		time_since_last_phenotype = 0.0; // reset and then increment below for next cycle
 	}
@@ -189,7 +180,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		for( int i=0; i < (*all_cells).size(); i++ )
 		{
 			Cell* pC = (*all_cells)[i]; 
-			if( pC->functions.contact_function && pC->is_out_of_domain == false )
+			if( pC->functions.contact_function && pC->is_out_of_domain() == false )
 			{ evaluate_interactions( pC,pC->phenotype,time_since_last_mechanics ); }
 		}
 		
@@ -200,44 +191,21 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		{
 			Cell* pC = (*all_cells)[i]; 
 						
-			if( pC->functions.custom_cell_rule && pC->is_out_of_domain == false )
+			if( pC->functions.custom_cell_rule && pC->is_out_of_domain() == false )
 			{ pC->functions.custom_cell_rule( pC,pC->phenotype,time_since_last_mechanics ); }
 		}
 		
 		// update velocities 
 		
-		#pragma omp parallel for 
-		for( int i=0; i < (*all_cells).size(); i++ )
-		{
-			Cell* pC = (*all_cells)[i]; 
-			if( pC->functions.update_velocity && pC->is_out_of_domain == false )
-			{ pC->functions.update_velocity( pC,pC->phenotype,time_since_last_mechanics ); }
-		}
+		mechanics_environment_i()->compute_velocities(time_since_last_mechanics);
+
 
 		// new March 2023: 
 		// dynamic spring attachments, followed by built-in springs
 
 		if( PhysiCell_settings.disable_automated_spring_adhesions == false )
 		{
-			#pragma omp parallel for 
-			for( int i=0; i < (*all_cells).size(); i++ )
-			{
-				Cell* pC = (*all_cells)[i]; 
-				dynamic_spring_attachments(pC,pC->phenotype,time_since_last_mechanics); 
-			}		
-			#pragma omp parallel for 
-			for( int i=0; i < (*all_cells).size(); i++ )
-			{
-				Cell* pC = (*all_cells)[i]; 
-				if( pC->is_movable )
-				{
-					for( int j=0; j < pC->state.spring_attachments.size(); j++ )
-					{
-						Cell* pC1 = pC->state.spring_attachments[j]; 
-						standard_elastic_contact_function(pC,pC->phenotype,pC1,pC1->phenotype,time_since_last_mechanics);  
-					}
-				}
-			}	
+			mechanics_environment_i()->compute_spring_attachments(time_since_last_mechanics);
 		}
 
 		// new March 2022: 
@@ -250,30 +218,15 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		}
 		// super-critical to performance! clear the "dummy" cells from phagocytosis / fusion
 		// dummy cells of size zero are left ot interact mechanically, etc. 
-		if( cells_ready_to_die.size() > 0 )
-		{
-			for( int i=0; i < cells_ready_to_die.size(); i++ )
-			{ cells_ready_to_die[i]->die(); }
-			cells_ready_to_die.clear();
-		}
+		mechanics_environment_i()->remove_flagged_cells(delete_cell);
 		
-
 		// update positions 
-		
-		#pragma omp parallel for 
-		for( int i=0; i < (*all_cells).size(); i++ )
-		{
-			Cell* pC = (*all_cells)[i]; 
-			if( pC->is_out_of_domain == false && pC->is_movable)
-			{ pC->update_position(time_since_last_mechanics); }
-		}
+		mechanics_environment_i()->update_positions(time_since_last_mechanics);
 		
 		// Update cell indices in the container
-		for( int i=0; i < (*all_cells).size(); i++ )
-		{
-			if (!(*all_cells)[i]->is_out_of_domain && (*all_cells)[i]->is_movable)
-			{ (*all_cells)[i]->update_voxel_in_container(); }
-		}
+		mechanics_environment_i()->update_container();
+		microenvironment_i()->update_container();
+
 		time_since_last_mechanics = 0.0; // reset and then increment below for next cycle
 	}
 
@@ -291,7 +244,7 @@ void Cell_Container::update_all_cells_intracellular( void )
 	#pragma omp parallel for reduction(||:anything_to_update)
 	for( int i=0; i < (*all_cells).size(); i++ )
 	{
-		if( (*all_cells)[i]->is_out_of_domain == false ) {
+		if( (*all_cells)[i]->is_out_of_domain() == false ) {
 			if( (*all_cells)[i]->phenotype.intracellular != NULL  && (*all_cells)[i]->phenotype.intracellular->need_update())
 			{
 				ready_to_update_intracellular[i] = true;
@@ -328,71 +281,32 @@ void Cell_Container::update_all_cells_intracellular( void )
 
 void Cell_Container::register_agent( Cell* agent )
 {
-	agent_grid[agent->get_current_mechanics_voxel_index()].push_back(agent);
-	return; 
+	mechanics_env_.register_agent(agent);
 }
 
 void Cell_Container::remove_agent(Cell* agent )
 {
-	remove_agent_from_voxel(agent, agent->get_current_mechanics_voxel_index());
-	return; 
+	mechanics_env_.remove_agent(agent);
 }
 
 void Cell_Container::add_agent_to_outer_voxel(Cell* agent)
 {
-	int escaping_face= find_escaping_face_index(agent);
-	agents_in_outer_voxels[escaping_face].push_back(agent);
-	agent->is_out_of_domain=true;
-	return; 
+	mechanics_env_.add_agent_to_outer_voxel(agent);
 }
 
 void Cell_Container::remove_agent_from_voxel(Cell* agent, int voxel_index)
 {
-	if (voxel_index < 0)
-	{
-		return; 
-	}
-	int delete_index = 0; 
-	while( agent_grid[voxel_index][ delete_index ] != agent )
-	{
-		delete_index++; 
-	}
-	
-	// move last item to index location
-    agent_grid[voxel_index][delete_index] = agent_grid[voxel_index][agent_grid[voxel_index].size()-1 ];
-    // shrink the vector
-    agent_grid[voxel_index].pop_back();
-    
-	return; 
+	mechanics_env_.remove_agent_from_voxel(agent, voxel_index);
 }		
 
 void Cell_Container::add_agent_to_voxel(Cell* agent, int voxel_index)
 {
-	agent_grid[voxel_index].push_back(agent); 
-	return; 
+	mechanics_env_.add_agent_to_voxel(agent, voxel_index);
 }	
 
 bool Cell_Container::contain_any_cell(int voxel_index)
 {
-	// Let's replace this with clearer statements. 
-	return agent_grid[voxel_index].size()==0?false:true;
-}
-
-int find_escaping_face_index(Cell* agent)
-{
-	if(agent->position()[0] <= agent->get_container()->underlying_mesh.bounding_box[PhysiCell_constants::mesh_min_x_index])
-	{ return PhysiCell_constants::mesh_lx_face_index; }
-	if(agent->position()[0] >= agent->get_container()->underlying_mesh.bounding_box[PhysiCell_constants::mesh_max_x_index])
-	{ return PhysiCell_constants::mesh_ux_face_index; }
-	if(agent->position()[1] <= agent->get_container()->underlying_mesh.bounding_box[PhysiCell_constants::mesh_min_y_index])
-	{ return PhysiCell_constants::mesh_ly_face_index; }
-	if(agent->position()[1] >= agent->get_container()->underlying_mesh.bounding_box[PhysiCell_constants::mesh_max_y_index])
-	{ return PhysiCell_constants::mesh_uy_face_index; }
-	if(agent->position()[2] <= agent->get_container()->underlying_mesh.bounding_box[PhysiCell_constants::mesh_min_z_index])
-	{ return PhysiCell_constants::mesh_lz_face_index; }
-	if(agent->position()[2] >= agent->get_container()->underlying_mesh.bounding_box[PhysiCell_constants::mesh_max_z_index])
-	{ return PhysiCell_constants::mesh_uz_face_index; }
-	return -1; 
+	return mechanics_env_.contain_any_cell(voxel_index);
 }
 
 void Cell_Container::flag_cell_for_division( Cell* pCell )
@@ -408,13 +322,7 @@ void Cell_Container::flag_cell_for_division( Cell* pCell )
 
 void Cell_Container::flag_cell_for_removal( Cell* pCell )
 { 
-	#pragma omp critical
-	{
-		auto result = std::find(std::begin(cells_ready_to_die), std::end(cells_ready_to_die), pCell );
-		if( result == std::end(cells_ready_to_die) )
-		{ cells_ready_to_die.push_back( pCell ); }		
-	} 
-	return; 
+	mechanics_env_.flag_cell_for_removal(pCell);
 }
 
 Cell_Container* create_cell_container_for_microenvironment( BioFVM::Microenvironment_Interface& m , double mechanics_voxel_size )

@@ -178,7 +178,7 @@ int main( int argc, char* argv[] )
 	//pCell2->functions.volume_update_function=do_nothing;
 	pCell2->set_total_volume(volume);
 	
-	std::cout << pCell1->phenotype.geometry.radius<<std::endl;
+	std::cout << pCell1->phenotype.geometry.radius()<<std::endl;
 	
 	std::cout << (*all_cells).size() <<" agents created successfully." <<std::endl;
 	
@@ -192,18 +192,18 @@ int main( int argc, char* argv[] )
 	
 	pCell1->functions.update_velocity(pCell1,pCell1->phenotype, dt);
 	pCell2->functions.update_velocity(pCell2,pCell2->phenotype, dt);
-	
-	pCell1->set_previous_velocity(pCell1->velocity[0],pCell1->velocity[1],pCell1->velocity[2]);
-	pCell2->set_previous_velocity(pCell2->velocity[0],pCell2->velocity[1],pCell2->velocity[2]);
-		
+
 	const bool is_2d = microenvironment_i()->simulate_2D();
+	for (int i = 0; i < (is_2d ? 2 : 3); ++i)
+	{
+		pCell1->previous_velocity()[i] = pCell1->velocity()[i];
+		pCell2->previous_velocity()[i] = pCell2->velocity()[i];
+	}
+	
 	for(int i=0;i<10;i++)
 	{
-		for( int d=0; d < 3; d++ )
-		{
-			pCell1->position()[d] += (dt/10.0)*pCell1->velocity[d]; 
-			pCell2->position()[d] += (dt/10.0)*pCell2->velocity[d];
-		}
+		{ const auto& p = pCell1->position(); double* v = pCell1->velocity(); pCell1->assign_position( p[0]+(dt/10.0)*v[0], p[1]+(dt/10.0)*v[1], is_2d ? 0.0 : p[2]+(dt/10.0)*v[2] ); }
+		{ const auto& p = pCell2->position(); double* v = pCell2->velocity(); pCell2->assign_position( p[0]+(dt/10.0)*v[0], p[1]+(dt/10.0)*v[1], is_2d ? 0.0 : p[2]+(dt/10.0)*v[2] ); }
 		t+=dt/10.0;
 	}
 	std::cout<<"time: "<< t<<std::endl;

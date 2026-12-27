@@ -6,23 +6,32 @@
 
 #include "../core_interface/PhysiCell_core_entity_interface.h"
 #include "../BioFVM/BioFVM_basic_agent.h"
+#include "../mechanics/PhysiCell_mechanics_agent.h"
 
 namespace PhysiCell {
+
+class Cell;
 
 /**
  * @brief Core entity of the legacy implementation.
  *
- * Owns the position storage together with a legacy BioFVM::Basic_Agent, which reads
- * and writes the position held here.
- * Every interface method is forwarded to the agent.
+ * Owns the position storage together with a legacy BioFVM::Basic_Agent and a legacy
+ * Mechanics_Agent, both of which read and write the position held here.
+ * Every interface method is forwarded to the respective agent.
  */
 class MainCoreEntity : public CoreEntity
 {
 	std::vector<double> position_ = {0.0, 0.0, 0.0};
 	std::unique_ptr<BioFVM::Basic_Agent> basic_agent_;
+	std::unique_ptr<Mechanics_Agent> mechanics_agent_;
+
+protected:
+	/** Derived constructors must install an agent before using mechanics or completing construction. */
+	struct DeferMechanicsInitialization {};
+	explicit MainCoreEntity(DeferMechanicsInitialization);
 
 public:
-	MainCoreEntity();
+	explicit MainCoreEntity(Cell* pCell);
 	~MainCoreEntity() override;
 
 	double* position() override
@@ -34,6 +43,13 @@ public:
 
 	BioFVM::Basic_Agent* get_basic_agent()
 	{ return basic_agent_.get(); }
+
+	Mechanics_Agent* get_mechanics_agent()
+	{ return mechanics_agent_.get(); }
+
+	Mechanics_Agent_Interface* get_mechanics_implementation() override;
+
+	void set_mechanics_agent(std::unique_ptr<Mechanics_Agent> mechanics_agent);
 
 	// ---- BioFVM::Basic_Agent_Interface ---------------------------------------
 
@@ -102,6 +118,122 @@ public:
 
 	std::vector<std::vector<double>>& nearest_gradient_vector() override
 	{ return basic_agent_->nearest_gradient_vector(); }
+
+	// ---- Mechanics_Agent_Interface -------------------------------------------
+
+	int& type() override
+	{ return mechanics_agent_->type(); }
+
+	double* velocity() override
+	{ return mechanics_agent_->velocity(); }
+
+	double& radius() override
+	{ return mechanics_agent_->radius(); }
+
+	bool& is_movable() override
+	{ return mechanics_agent_->is_movable(); }
+
+	bool& is_out_of_domain() override
+	{ return mechanics_agent_->is_out_of_domain(); }
+
+	std::vector<CoreEntityPIMPL*>& neighbors() override
+	{ return mechanics_agent_->neighbors(); }
+
+	double& cell_BM_adhesion_strength() override
+	{ return mechanics_agent_->cell_BM_adhesion_strength(); }
+
+	double& cell_BM_repulsion_strength() override
+	{ return mechanics_agent_->cell_BM_repulsion_strength(); }
+
+	bool& is_motile() override
+	{ return mechanics_agent_->is_motile(); }
+
+	double& persistence_time() override
+	{ return mechanics_agent_->persistence_time(); }
+
+	double& migration_speed() override
+	{ return mechanics_agent_->migration_speed(); }
+
+	double* migration_bias_direction() override
+	{ return mechanics_agent_->migration_bias_direction(); }
+
+	double& migration_bias() override
+	{ return mechanics_agent_->migration_bias(); }
+
+	double* motility_vector() override
+	{ return mechanics_agent_->motility_vector(); }
+
+	bool& restrict_to_2d() override
+	{ return mechanics_agent_->restrict_to_2d(); }
+
+	int& chemotaxis_index() override
+	{ return mechanics_agent_->chemotaxis_index(); }
+
+	int& chemotaxis_direction() override
+	{ return mechanics_agent_->chemotaxis_direction(); }
+
+	double* chemotactic_sensitivities() override
+	{ return mechanics_agent_->chemotactic_sensitivities(); }
+
+	double& cell_cell_adhesion_strength() override
+	{ return mechanics_agent_->cell_cell_adhesion_strength(); }
+
+	double& cell_cell_repulsion_strength() override
+	{ return mechanics_agent_->cell_cell_repulsion_strength(); }
+
+	double* cell_adhesion_affinities() override
+	{ return mechanics_agent_->cell_adhesion_affinities(); }
+
+	double& relative_maximum_adhesion_distance() override
+	{ return mechanics_agent_->relative_maximum_adhesion_distance(); }
+
+	int& maximum_number_of_attachments() override
+	{ return mechanics_agent_->maximum_number_of_attachments(); }
+
+	double& attachment_elastic_constant() override
+	{ return mechanics_agent_->attachment_elastic_constant(); }
+
+	double& attachment_rate() override
+	{ return mechanics_agent_->attachment_rate(); }
+
+	double& detachment_rate() override
+	{ return mechanics_agent_->detachment_rate(); }
+
+	double& simple_pressure() override
+	{ return mechanics_agent_->simple_pressure(); }
+
+	double* previous_velocity() override
+	{ return mechanics_agent_->previous_velocity(); }
+
+	std::vector<std::pair<CoreEntityPIMPL*, bool>>& springs() override
+	{ return mechanics_agent_->springs(); }
+
+	double& relative_maximum_attachment_distance() override
+	{ return mechanics_agent_->relative_maximum_attachment_distance(); }
+
+	double& relative_detachment_distance() override
+	{ return mechanics_agent_->relative_detachment_distance(); }
+
+	double& maximum_attachment_rate() override
+	{ return mechanics_agent_->maximum_attachment_rate(); }
+
+	void update_max_cell_interaction_distance_in_voxel() override
+	{ mechanics_agent_->update_max_cell_interaction_distance_in_voxel(); }
+
+	void remove_self_from_all_neighbors() override
+	{ mechanics_agent_->remove_self_from_all_neighbors(); }
+
+	void remove_all_spring_attachments() override
+	{ mechanics_agent_->remove_all_spring_attachments(); }
+
+	void update_voxel_in_container() override
+	{ mechanics_agent_->update_voxel_in_container(); }
+
+	bool assign_position(double x, double y, double z) override
+	{ return mechanics_agent_->assign_position(x, y, z); }
+
+	bool assign_position(const std::vector<double>& new_position) override
+	{ return mechanics_agent_->assign_position(new_position); }
 };
 
 } // namespace PhysiCell
