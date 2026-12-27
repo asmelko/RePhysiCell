@@ -65,7 +65,8 @@ public:
 	// ========================================================================
 	
 	int type_;
-	int& type() override;
+	int type() override;
+	void set_type(int value) override;
 
 	// ---- mech_agent_data — direct fields -----------------------------------
 
@@ -75,8 +76,11 @@ public:
 	double& radius() override
 	{ return radius_data.radius; }
 
-	bool& is_movable() override
+	bool is_movable() override
 	{ return is_movable_; }
+
+	void set_is_movable(bool value) override
+	{ is_movable_ = value; }
 
 	std::vector<CoreEntityPIMPL*>& neighbors() override
 	{ return neighbors_; }
@@ -91,8 +95,11 @@ public:
 
 	// ---- base_motility_data ------------------------------------------------
 
-	bool& is_motile() override
+	bool is_motile() override
 	{ return motility_data.is_motile; }
+
+	void set_is_motile(bool value) override
+	{ motility_data.is_motile = value; }
 
 	double& persistence_time() override
 	{ return motility_data.persistence_time; }
@@ -109,14 +116,23 @@ public:
 	double* motility_vector() override
 	{ return motility_data.motility_vector.data(); }
 
-	bool& restrict_to_2d() override
+	bool restrict_to_2d() override
 	{ return motility_data.restrict_to_2D; }
 
-	int& chemotaxis_index() override
+	void set_restrict_to_2d(bool value) override
+	{ motility_data.restrict_to_2D = value; }
+
+	int chemotaxis_index() override
 	{ return motility_data.chemotaxis_index; }
 
-	int& chemotaxis_direction() override
+	void set_chemotaxis_index(int value) override
+	{ motility_data.chemotaxis_index = value; }
+
+	int chemotaxis_direction() override
 	{ return motility_data.chemotaxis_direction; }
+
+	void set_chemotaxis_direction(int value) override
+	{ motility_data.chemotaxis_direction = value; }
 
 	double* chemotactic_sensitivities() override
 	{ return motility_data.chemotactic_sensitivities.data(); }
@@ -138,8 +154,11 @@ public:
 	double& relative_maximum_adhesion_distance() override
 	{ return mechanics_data.relative_maximum_adhesion_distance; }
 
-	int& maximum_number_of_attachments() override
+	int maximum_number_of_attachments() override
 	{ return mechanics_data.maximum_number_of_attachments; }
+
+	void set_maximum_number_of_attachments(int value) override
+	{ mechanics_data.maximum_number_of_attachments = value; }
 
 	double& attachment_elastic_constant() override
 	{ return mechanics_data.attachment_elastic_constant; }

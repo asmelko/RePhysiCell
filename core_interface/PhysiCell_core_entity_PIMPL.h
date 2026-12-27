@@ -77,8 +77,11 @@ public:
 	int& index() override
 	{ return pImpl->index(); }
 
-	bool& is_active() override
+	bool is_active() override
 	{ return pImpl->is_active(); }
+
+	void set_is_active(bool value) override
+	{ pImpl->set_is_active(value); }
 
 	double* secretion_rates() override
 	{ return pImpl->secretion_rates(); }
@@ -118,8 +121,11 @@ public:
 
 	// ---- Mechanics_Agent_Interface -------------------------------------------
 
-	int& type() override
+	int type() override
 	{ return pImpl->type(); }
+
+	void set_type(int value) override
+	{ pImpl->set_type(value); }
 
 	double* velocity() override
 	{ return pImpl->velocity(); }
@@ -127,8 +133,11 @@ public:
 	double& radius() override
 	{ return pImpl->radius(); }
 
-	bool& is_movable() override
+	bool is_movable() override
 	{ return pImpl->is_movable(); }
+
+	void set_is_movable(bool value) override
+	{ pImpl->set_is_movable(value); }
 
 	bool& is_out_of_domain() override
 	{ return pImpl->is_out_of_domain(); }
@@ -142,8 +151,11 @@ public:
 	double& cell_BM_repulsion_strength() override
 	{ return pImpl->cell_BM_repulsion_strength(); }
 
-	bool& is_motile() override
+	bool is_motile() override
 	{ return pImpl->is_motile(); }
+
+	void set_is_motile(bool value) override
+	{ pImpl->set_is_motile(value); }
 
 	double& persistence_time() override
 	{ return pImpl->persistence_time(); }
@@ -160,14 +172,23 @@ public:
 	double* motility_vector() override
 	{ return pImpl->motility_vector(); }
 
-	bool& restrict_to_2d() override
+	bool restrict_to_2d() override
 	{ return pImpl->restrict_to_2d(); }
 
-	int& chemotaxis_index() override
+	void set_restrict_to_2d(bool value) override
+	{ pImpl->set_restrict_to_2d(value); }
+
+	int chemotaxis_index() override
 	{ return pImpl->chemotaxis_index(); }
 
-	int& chemotaxis_direction() override
+	void set_chemotaxis_index(int value) override
+	{ pImpl->set_chemotaxis_index(value); }
+
+	int chemotaxis_direction() override
 	{ return pImpl->chemotaxis_direction(); }
+
+	void set_chemotaxis_direction(int value) override
+	{ pImpl->set_chemotaxis_direction(value); }
 
 	double* chemotactic_sensitivities() override
 	{ return pImpl->chemotactic_sensitivities(); }
@@ -184,8 +205,11 @@ public:
 	double& relative_maximum_adhesion_distance() override
 	{ return pImpl->relative_maximum_adhesion_distance(); }
 
-	int& maximum_number_of_attachments() override
+	int maximum_number_of_attachments() override
 	{ return pImpl->maximum_number_of_attachments(); }
+
+	void set_maximum_number_of_attachments(int value) override
+	{ pImpl->set_maximum_number_of_attachments(value); }
 
 	double& attachment_elastic_constant() override
 	{ return pImpl->attachment_elastic_constant(); }

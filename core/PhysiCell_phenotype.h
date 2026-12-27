@@ -451,7 +451,8 @@ class Mechanics
 
 	/* for spring attachments */ 
 
-	int& maximum_number_of_attachments() const; 
+	int maximum_number_of_attachments() const; 
+	void set_maximum_number_of_attachments( int value ); 
 	double& attachment_elastic_constant() const; 
 
 	double& attachment_rate() const; 
@@ -514,7 +515,8 @@ class Motility
  	Mechanics_Agent_Interface* pCell;
 	Cell_Definition* pCD;
  public:
-	bool& is_motile() const; 
+	bool is_motile() const; 
+	void set_is_motile( bool value ); 
  
 	double& persistence_time() const; // mean time to keep going in one direction 
 		// before resampling for a new direction. 
@@ -526,13 +528,16 @@ class Motility
 	double& migration_bias() const; // how biased is motility
 		// if 0, completely random. if 1, deterministic along the bias vector 
 		
-	bool& restrict_to_2D() const; 
+	bool restrict_to_2D() const; 
+	void set_restrict_to_2D( bool value ); 
 		// if true, set random motility to 2D only. 
 		
 	double* motility_vector() const; 
 	
-	int& chemotaxis_index() const; 
-	int& chemotaxis_direction() const; 
+	int chemotaxis_index() const; 
+	void set_chemotaxis_index( int value ); 
+	int chemotaxis_direction() const; 
+	void set_chemotaxis_direction( int value ); 
 	
 	// advanced chemotaxis 
 	double* chemotactic_sensitivities() const; 

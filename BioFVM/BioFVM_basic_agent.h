@@ -117,7 +117,8 @@ class Basic_Agent final : public Basic_Agent_Interface
 	void update_position( double dt );
 	
 	// Activity status
-	bool& is_active() override;
+	bool is_active() override;
+	void set_is_active(bool) override;
 	
 	// Getter methods for vector pointers
 	double* secretion_rates() override;

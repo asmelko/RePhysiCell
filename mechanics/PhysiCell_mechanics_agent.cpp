@@ -31,9 +31,14 @@ Mechanics_Agent::Mechanics_Agent(Cell* pCell, std::vector<double>& position)
 	motility_data.sync_to_current_microenvironment();
 }
 
-int& Mechanics_Agent::type()
+int Mechanics_Agent::type()
 {
 	return type_;
+}
+
+void Mechanics_Agent::set_type(int value)
+{
+	type_ = value;
 }
 
 void Mechanics_Agent::update_motility_vector( double dt_ )

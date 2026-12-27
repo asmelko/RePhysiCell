@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.13)
 project(
   PhysiCell
   LANGUAGES CXX
@@ -14,13 +14,19 @@ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 option(PHYSICELL_BUILD_PHYSIBOSS "Build PhysiBoSS addon" ON)
 option(PHYSICELL_BUILD_LIBROADDRUNNER "Build libRoadrunner addon" OFF)
 option(PHYSICELL_BUILD_DFBA "Build dFBA addon" OFF)
+option(PHYSICELL_BUILD_ADAPTER_TESTS "Build PhysiCore adapter tests" OFF)
+if(PHYSICELL_BUILD_ADAPTER_TESTS)
+  enable_testing()
+endif()
 
 # Main libraries and modules
 add_subdirectory(BioFVM)
 add_subdirectory(mechanics)
 add_subdirectory(core)
 add_subdirectory(modules)
-add_subdirectory(tests/unit EXCLUDE_FROM_ALL)
+
+# External implementations
+add_subdirectory(external/physicore-adapter)
 
 # Examples and sample projects
 add_subdirectory(examples)
