@@ -66,6 +66,7 @@
 */
 
 #include "./PhysiCell_geometry.h"
+#include "../BioFVM/BioFVM_vector.h"
 
 namespace PhysiCell{
 
@@ -799,7 +800,7 @@ Cell* process_csv_v2_line( std::string line , std::vector<std::string> labels )
 			// volume 
 		if( labels[k] == "volume" && skip == false )
 		{ 
-			pCell->set_total_volume( dval ); 
+			pCell->set_total_volume( dval );
 			processed = true; 
 		}
 

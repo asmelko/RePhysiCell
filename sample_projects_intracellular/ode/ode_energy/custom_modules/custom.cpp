@@ -148,9 +148,9 @@ void setup_tissue( void )
 
         double cell_volume = pCell->phenotype.volume.total;
         
-        pCell->phenotype.molecular.internalized_total_substrates[oxygen_substrate_index]= get_single_signal( pCell, "custom:intra_oxy") * cell_volume;
-        pCell->phenotype.molecular.internalized_total_substrates[glucose_substrate_index]= get_single_signal( pCell, "custom:intra_glu") * cell_volume;
-        pCell->phenotype.molecular.internalized_total_substrates[lactate_substrate_index]= get_single_signal( pCell, "custom:intra_lac") * cell_volume;
+        pCell->phenotype.molecular.internalized_total_substrates()[oxygen_substrate_index]= get_single_signal( pCell, "custom:intra_oxy") * cell_volume;
+        pCell->phenotype.molecular.internalized_total_substrates()[glucose_substrate_index]= get_single_signal( pCell, "custom:intra_glu") * cell_volume;
+        pCell->phenotype.molecular.internalized_total_substrates()[lactate_substrate_index]= get_single_signal( pCell, "custom:intra_lac") * cell_volume;
         pCell->phenotype.intracellular->set_parameter_value("Energy",get_single_signal( pCell, "custom:intra_energy"));
     }
 

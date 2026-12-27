@@ -310,22 +310,25 @@ void avoid_boundaries( Cell* pCell )
 	
 	// near edge: 
 	bool near_edge = false; 
-	if( pCell->position[0] < Xmin + avoid_zone || pCell->position[0] > Xmax - avoid_zone )
+	if( pCell->position()[0] < Xmin + avoid_zone || pCell->position()[0] > Xmax - avoid_zone )
 	{ near_edge = true; } 
 	
-	if( pCell->position[1] < Ymin + avoid_zone || pCell->position[1] > Ymax - avoid_zone )
+	if( pCell->position()[1] < Ymin + avoid_zone || pCell->position()[1] > Ymax - avoid_zone )
 	{ near_edge = true; } 
 	
-	if( default_microenvironment_options.simulate_2D == false )
+	if( microenvironment_i()->simulate_2D() == false )
 	{
-		if( pCell->position[2] < Zmin + avoid_zone || pCell->position[2] > Zmax - avoid_zone )
+		if( pCell->position()[2] < Zmin + avoid_zone || pCell->position()[2] > Zmax - avoid_zone )
 		{ near_edge = true; } 
 	}
 	
 	if( near_edge )
 	{
-		pCell->velocity = pCell->position; // move towards origin 
-		pCell->velocity *= avoid_speed; // move towards origin 
+		for (int i=0; i < 3; i++ )
+		{
+			pCell->velocity[i] = pCell->position()[i]; // move towards origin
+			pCell->velocity[i] *= avoid_speed; // move towards origin
+		}
 	}
 	
 	return; 
@@ -360,7 +363,7 @@ void wrap_boundaries( Cell* pCell )
 	
 	bool wrapped = false; 
 	
-	std::vector<double> p = pCell->position;
+	std::vector<double> p = to_vector3(pCell->position(), microenvironment_i()->simulate_2D());
 	double Delta;
 
 
@@ -503,8 +506,9 @@ void predator_phenotype_function( Cell* pCell, Phenotype& phenotype, double dt )
 		{
 			bool eat_it = true; 
 			// in range? 
-			std::vector<double> displacement = pC->position; 
-			displacement -= pCell->position; 
+			const bool is_2d = microenvironment_i()->simulate_2D();
+			std::vector<double> displacement = to_vector3(pC->position(), is_2d);
+			displacement -= to_vector3(pCell->position(), is_2d);
 			double distance = norm( displacement ); 
 			if( distance > pCell->phenotype.geometry.radius + pC->phenotype.geometry.radius 
 				+ max_detection_distance )

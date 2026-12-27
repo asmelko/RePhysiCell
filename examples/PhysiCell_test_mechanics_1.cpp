@@ -73,6 +73,7 @@
 #include <omp.h>
 #include <fstream>
 
+#include "../BioFVM/BioFVM.h"
 #include "../core/PhysiCell.h"
 #include "../modules/PhysiCell_standard_modules.h" 
 using namespace BioFVM;
@@ -195,10 +196,14 @@ int main( int argc, char* argv[] )
 	pCell1->set_previous_velocity(pCell1->velocity[0],pCell1->velocity[1],pCell1->velocity[2]);
 	pCell2->set_previous_velocity(pCell2->velocity[0],pCell2->velocity[1],pCell2->velocity[2]);
 		
+	const bool is_2d = microenvironment_i()->simulate_2D();
 	for(int i=0;i<10;i++)
 	{
-		pCell1->position += (dt/10.0)*pCell1->velocity; 
-		pCell2->position += (dt/10.0)*pCell2->velocity;
+		for( int d=0; d < 3; d++ )
+		{
+			pCell1->position()[d] += (dt/10.0)*pCell1->velocity[d]; 
+			pCell2->position()[d] += (dt/10.0)*pCell2->velocity[d];
+		}
 		t+=dt/10.0;
 	}
 	std::cout<<"time: "<< t<<std::endl;
@@ -211,7 +216,7 @@ int main( int argc, char* argv[] )
 			
 			if( t > t_next_output_time - 0.5 * dt )
 			{
-				report_file<<t<<"\t"<<dist(pCell1->position,pCell2->position)<<"\n";
+				report_file<<t<<"\t"<<dist(to_vector3(pCell1->position(), is_2d),to_vector3(pCell2->position(), is_2d))<<"\n";
 				t_next_output_time += t_output_interval; 
 			}
 			
@@ -219,7 +224,7 @@ int main( int argc, char* argv[] )
 			t += dt; 
 		}
 		report_file.close();
-		std::cout<<pCell1->position<<"  "<< pCell2->position<< ", distance: " <<dist(pCell1->position,pCell2->position)<<  std::endl;
+		std::cout<<pCell1->position()<<"  "<< pCell2->position()<< ", distance: " <<dist(to_vector3(pCell1->position(), is_2d),to_vector3(pCell2->position(), is_2d))<<  std::endl;
 		
 		std::cout<<pCell1->get_total_volume()<<std::endl;
 		std::cout << "total number of agents: " << (*all_cells).size()<<std::endl << std::endl;

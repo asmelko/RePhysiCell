@@ -235,14 +235,19 @@ std::vector<double> normalize( std::vector<double>& v )
 // this one normalizes v
 void normalize( std::vector<double>* v )
 {
+ normalize( &(*v)[0], v->size() );
+}
+
+void normalize( double* v, int n )
+{
  double norm = 1e-32; 
 
- for( unsigned int i=0; i < v->size(); i++ )
- { norm += ( (*v)[i] * (*v)[i] ); }
+ for( int i=0; i < n; i++ )
+ { norm += ( v[i] * v[i] ); }
  norm = sqrt( norm ); 
 
- for( unsigned int i=0; i < v->size(); i++ )
- { (*v)[i] /=  norm ; }
+ for( int i=0; i < n; i++ )
+ { v[i] /=  norm ; }
 
  // If the norm is small, normalizing doens't make sense. 
  // Just set the entire vector to zero. 
@@ -255,8 +260,8 @@ void normalize( std::vector<double>* v )
    I_warned_you = true; 
   }
 
-  for( unsigned int i=0; i < v->size(); i++ )
-  { (*v)[i] = 0.0; }
+  for( int i=0; i < n; i++ )
+  { v[i] = 0.0; }
  }
 
  return; 
@@ -319,6 +324,15 @@ void randomize( std::vector<double>* v )
 
 /* axpy and related BLAS-type operations */ 
 
+void axpy( std::vector<double>* y, const double& a , const double* x )
+{
+ for( unsigned int i=0; i < (*y).size() ; i++ )
+ {
+  (*y)[i] += a * x[i] ; 
+ }
+ return ; 
+}
+
 void axpy( std::vector<double>* y, const double& a , const std::vector<double>& x )
 {
  for( unsigned int i=0; i < (*y).size() ; i++ )
@@ -326,6 +340,20 @@ void axpy( std::vector<double>* y, const double& a , const std::vector<double>& 
   (*y)[i] += a * x[i] ; 
  }
  return ; 
+}
+
+void axpy( double* y, const double& a , const std::vector<double>& x )
+{
+ for( unsigned int i=0; i < x.size(); i++ )
+ { y[i] += a * x[i]; }
+ return;
+}
+
+void axpy( double* y, const double& a , const double* x, int n )
+{
+ for( int i=0; i < n; i++ )
+ { y[i] += a * x[i]; }
+ return;
 }
 
 void axpy( std::vector<double>* y, const std::vector<double>& a , const std::vector<double>& x )
@@ -356,6 +384,26 @@ void naxpy( std::vector<double>* y, const std::vector<double>& a , const std::ve
 }
 
 // turn a delimited character array (e.g., csv) into a vector of doubles
+
+void csv_to_vector( const char* buffer , double* data )
+{
+	unsigned int data_n=0;
+	unsigned int i=0;
+	while( i < strlen( buffer )  )
+	{
+		// churn through delimiters, whitespace, etc. to reach the next numeric term
+		while( isdigit( buffer[i] ) == false && buffer[i] != '.' && buffer[i] != '-' && buffer[i] != 'e' && buffer[i] != 'E' )
+		{ i++; } 
+		char* pEnd; 
+		if( i < strlen(buffer) ) // add this extra check in case of a final character, e.g., ']'
+		{
+			data[data_n] = strtod( buffer+i , &pEnd ); 
+			i = pEnd - buffer; 
+			data_n++;
+		}
+	}			
+	return; 
+}
 
 void csv_to_vector( const char* buffer , std::vector<double>& vect )
 {
@@ -489,6 +537,20 @@ void vector_to_list( const std::vector<double>& vect , char*& buffer , char deli
 	return; 
 }
 
+void ptr_to_list( const double* vect , int size , char*& buffer , char delim )
+{ 
+	// %.7e is approximately the same at matlab longe for single precision. 
+	// If you want better precision, use a binary data format like matlab, or (in the future) HDF 
+
+	int position = 0; 
+	for( int j=0; j < size-1 ; j++ )
+	{
+		position += sprintf( buffer+position , "%.7e%c" , vect[j] , delim ); 
+	}
+	sprintf( buffer + position , "%.7e" , vect[ size-1 ] ); 
+	return; 
+}
+
 // faster version if you know there are only 3 components
 void vector3_to_list( const std::vector<double>& vect , char*& buffer , char delim )
 { 
@@ -499,6 +561,11 @@ void vector3_to_list( const std::vector<double>& vect , char*& buffer , char del
 }
 
 double dot_product( const std::vector<double>& a , const std::vector<double>& b )
+{
+	return dot_product( a , &b[0] );
+}
+
+double dot_product( const std::vector<double>& a , const double* b )
 {
 	double out = 0.0; 
 	for( unsigned int i=0 ; i < a.size() ; i++ )

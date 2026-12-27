@@ -69,6 +69,7 @@
 #include <sstream>
 #include "./custom.h"
 #include "../BioFVM/BioFVM.h"  
+#include "../core_interface/PhysiCell_core_implementation.h"
 
 void create_cell_types( void )
 {
@@ -277,8 +278,9 @@ void custom_function( Cell* pCell, Phenotype& phenotype , double dt )
 void contact_function( Cell* pMe, Phenotype& phenoMe , Cell* pOther, Phenotype& phenoOther , double dt )
 { 
 
-	std::vector<double> displacement = pOther->position;
-	displacement -= pMe->position;
+	const bool is_2d = microenvironment_i()->simulate_2D();
+	std::vector<double> displacement = to_vector3(pOther->position(), is_2d);
+	displacement -= to_vector3(pMe->position(), is_2d);
 	double distance = norm( displacement ); 
 			
 	double max_distance = pMe->phenotype.geometry.radius + 
@@ -314,14 +316,14 @@ void add_ecm_interaction(Cell* pC, int index_ecm, int index_voxel )
 {
 	// Check if there is ECM material in given voxel
 	//double dens2 = get_microenvironment()->density_vector(index_voxel)[index_ecm];
-	double dens = pC->get_microenvironment()->nearest_density_vector(index_voxel)[index_ecm];
-	double ecmrad = sqrt(3.0) * pC->get_microenvironment()->mesh.dx * 0.5;
+	double dens = pC->get_microenvironment_interface()->nearest_density_vector(index_voxel)[index_ecm];
+	double ecmrad = sqrt(3.0) * pC->get_microenvironment_interface()->get_mesh().dx * 0.5;
 	// if voxel is "full", density is 1
 	dens = std::min( dens, 1.0 ); 
 	if ( dens > EPSILON )
 	{
 		// Distance between agent center and ECM voxel center
-		pC->displacement = pC->position - microenvironment.mesh.voxels[index_voxel].center;
+		pC->displacement = to_vector3(pC->position(), microenvironment_i()->simulate_2D()) - microenvironment_i()->get_mesh().voxels[index_voxel].center;
 		double distance = norm(pC->displacement);
 		// Make sure that the distance is not zero
 		distance = std::max(distance, EPSILON);
