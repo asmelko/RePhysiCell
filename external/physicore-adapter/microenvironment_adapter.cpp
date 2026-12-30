@@ -32,6 +32,7 @@ bool physicore_microenvironment_adapter::setup_microenvironment_from_XML(const s
 		throw std::runtime_error("Failed to configure the PhysiCore microenvironment from " + filename + ": "
 								 + e.what());
 	}
+	agent_data_ = &retrieve_agent_data(*me->agents);
 
 	const auto& mesh = me->mesh;
 	const double dx = mesh.voxel_shape[0];

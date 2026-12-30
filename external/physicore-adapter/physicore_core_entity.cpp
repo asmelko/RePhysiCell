@@ -10,35 +10,30 @@ namespace BioFVM {
 
 physicore_core_entity::physicore_core_entity(physicore_microenvironment_adapter& microenvironment)
 	: microenvironment_(microenvironment),
-	  agent_(microenvironment.get_physicore_microenvironment()->agents->create()),
+	  data_(microenvironment.get_agent_data()),
+	  agent_index_(microenvironment.get_physicore_microenvironment()->agents->create()->container_index()),
 	  ID_(take_next_basic_agent_ID()),
 	  gradients_(microenvironment.number_of_densities(), std::vector<double>(3, 0.0))
 {
-	agent_->volume() = 1.0;
+	data_.volumes[agent_index_] = 1.0;
 	sync_agent_activity();
 }
 
 physicore_core_entity::~physicore_core_entity()
 {
-	microenvironment_.get_physicore_microenvironment()->agents->remove_agent(agent_);
+	microenvironment_.get_physicore_microenvironment()->agents->remove_at(agent_index_);
 	microenvironment_.notify_agents_changed();
 }
 
 void physicore_core_entity::sync_agent_activity()
 {
-	agent_->is_active() = is_active_ && voxel_index_ >= 0;
+	data_.is_active[agent_index_] = is_active_ && voxel_index_ >= 0;
 	microenvironment_.notify_agents_changed();
-}
-
-Vector_View physicore_core_entity::position()
-{
-	const auto position = agent_->position();
-	return { position.data(), static_cast<int>(position.size()) };
 }
 
 void physicore_core_entity::set_total_volume(double volume)
 {
-	agent_->volume() = volume;
+	data_.volumes[agent_index_] = volume;
 	microenvironment_.notify_agents_changed();
 }
 
@@ -72,7 +67,7 @@ void physicore_core_entity::release_internalized_substrates()
 
 	// The solver may keep its own copy of the agents, which is outdated if any were created or removed.
 	me.solver->transfer_to_device(me);
-	me.release_internalized_substrates(agent_->container_index());
+	me.release_internalized_substrates(agent_index_);
 	me.solver->transfer_to_host(me);
 }
 

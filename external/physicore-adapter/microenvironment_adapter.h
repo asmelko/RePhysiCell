@@ -2,6 +2,7 @@
 #define __physicore_microenvironment_adapter_h__
 
 #include <biofvm/microenvironment.h>
+#include <common/generic_agent_solver.h>
 
 #include <array>
 #include <atomic>
@@ -23,9 +24,14 @@ namespace BioFVM {
  * PhysiCore builds its microenvironment from the configuration file; substrates and mesh cannot
  * be changed afterwards. Existing Dirichlet conditions can only be switched on and off.
  */
-class physicore_microenvironment_adapter : public Microenvironment_Interface
+class physicore_microenvironment_adapter
+	: public Microenvironment_Interface,
+	  private physicore::generic_agent_solver<physicore::reactions_diffusion::biofvm::agent>
 {
 	std::unique_ptr<physicore::reactions_diffusion::biofvm::microenvironment> me;
+
+	// Owned by the PhysiCore agent container
+	physicore::reactions_diffusion::biofvm::agent_data* agent_data_ = nullptr;
 
 	// BioFVM view of the PhysiCore mesh
 	Cartesian_Mesh mesh_;
@@ -54,6 +60,9 @@ public:
 
 	/** @brief Return the PhysiCore microenvironment, or nullptr before it is configured. */
 	physicore::reactions_diffusion::biofvm::microenvironment* get_physicore_microenvironment() { return me.get(); }
+
+	/** @brief Return the arrays with the data of all PhysiCore agents. Requires a configured microenvironment. */
+	physicore::reactions_diffusion::biofvm::agent_data& get_agent_data() { return *agent_data_; }
 
 	/** @brief Make the next secretion and uptake use the current agent data. Can be called concurrently. */
 	void notify_agents_changed()
