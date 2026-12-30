@@ -80,6 +80,7 @@
 // loade PhysiCell library
 #include "./BioFVM/BioFVM.h"
 #include "./core/PhysiCell.h"
+#include "./core/PhysiCell_main_core_implementation.h"
 #include "./modules/PhysiCell_standard_modules.h"
 #include "./custom_modules/custom.h"
 
@@ -91,6 +92,8 @@ using namespace PhysiCell;
 // main function
 int main( int argc, char* argv[] )
 	{
+	// Episode is compatible only with legacy BioFVM implementation
+	CoreImplementation::set_instance( new MainCoreImplementation() );
 
 	////////////////////////
 	// EPISODE LOOP BEGIN //
