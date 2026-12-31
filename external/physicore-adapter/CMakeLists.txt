@@ -31,9 +31,14 @@ FetchContent_MakeAvailable(physicore)
 set(BioFVM_DIR ${physicore_SOURCE_DIR}/lib/cmake/BioFVM)
 find_package(BioFVM CONFIG REQUIRED)
 
+# the mechanics library of PhysiCore
+set(PhysiCell_DIR ${physicore_SOURCE_DIR}/lib/cmake/PhysiCell)
+find_package(PhysiCell CONFIG REQUIRED)
+
 target_sources(
   physicore_adapter
-  PRIVATE microenvironment_adapter.cpp
+  PRIVATE mechanics_adapter.cpp
+          microenvironment_adapter.cpp
           physicore_core_entity.cpp
           physicore_implementation.cpp)
 
@@ -41,6 +46,6 @@ find_package(OpenMP REQUIRED)
 target_link_libraries(
   physicore_adapter
   PUBLIC OpenMP::OpenMP_CXX PhysiCore::reactions-diffusion.biofvm
-         BioFVM_legacy BioFVM_utils)
+         PhysiCore::mechanics.physicell BioFVM_legacy BioFVM_utils)
 
 target_link_libraries(BioFVM INTERFACE physicore_adapter)

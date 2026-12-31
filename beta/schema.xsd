@@ -145,6 +145,7 @@
       <xs:element name="random_seed" type="xs:integer"/>
       <xs:element name="mechanics_voxel_size" type="xs:double" minOccurs="0"/>
       <xs:element name="biofvm_implementation" type="xs:string" minOccurs="0"/>
+      <xs:element name="mechanics_implementation" type="xs:string" minOccurs="0"/>
     </xs:all>
   </xs:complexType>
 

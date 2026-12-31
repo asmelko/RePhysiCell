@@ -7,15 +7,20 @@
 #include "../core_interface/PhysiCell_core_implementation.h"
 #include "../BioFVM/BioFVM_basic_agent.h"
 #include "../BioFVM/BioFVM_microenvironment.h"
+#include "PhysiCell_main_mechanics_environment.h"
 
 namespace PhysiCell {
 
-/** @brief The original (legacy) BioFVM implementation. */
+/** @brief The original (legacy) BioFVM and mechanics implementation. */
 class MainCoreImplementation : public CoreImplementation
 {
 	std::vector<Cell*> cells_;
 
 public:
+	MainCoreImplementation()
+		: CoreImplementation(std::unique_ptr<Mechanics_Environment_Interface>(new MainMechanicsEnvironment()))
+	{}
+
 	BioFVM::Microenvironment_Interface* get_microenvironment() override
 	{ return &BioFVM::microenvironment; }
 

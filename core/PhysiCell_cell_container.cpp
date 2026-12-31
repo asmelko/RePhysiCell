@@ -106,6 +106,8 @@ void Cell_Container::initialize(double x_start, double x_end, double y_start, do
 	agent_grid.resize(underlying_mesh.voxels.size());
 	max_cell_interactive_distance_in_voxel.resize(underlying_mesh.voxels.size(), 0.0);
 	agents_in_outer_voxels.resize(6);
+
+	CoreImplementation::get_instance()->get_mechanics_environment()->initialize( underlying_mesh ); 
 	
 	return; 
 }
@@ -196,42 +198,15 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 			{ pC->functions.custom_cell_rule( pC,pC->phenotype,time_since_last_mechanics ); }
 		}
 		
+		Mechanics_Environment_Interface& mechanics = *CoreImplementation::get_instance()->get_mechanics_environment(); 
+
 		// update velocities 
-		
-		#pragma omp parallel for 
-		for( int i=0; i < (*all_cells).size(); i++ )
-		{
-			Cell* pC = (*all_cells)[i]; 
-			if( pC->functions.update_velocity && pC->is_out_of_domain == false )
-			{ pC->functions.update_velocity( pC,pC->phenotype,time_since_last_mechanics ); }
-		}
+		mechanics.compute_velocities( time_since_last_mechanics ); 
 
 		// new March 2023: 
 		// dynamic spring attachments, followed by built-in springs
-
 		if( PhysiCell_settings.disable_automated_spring_adhesions == false )
-		{
-			#pragma omp parallel for 
-			for( int i=0; i < (*all_cells).size(); i++ )
-			{
-				Cell* pC = (*all_cells)[i];
-				if( pC->is_out_of_domain == false )
-				{ dynamic_spring_attachments(pC,pC->phenotype,time_since_last_mechanics); }
-			}		
-			#pragma omp parallel for 
-			for( int i=0; i < (*all_cells).size(); i++ )
-			{
-				Cell* pC = (*all_cells)[i]; 
-				if( pC->is_movable )
-				{
-					for( int j=0; j < pC->state.spring_attachments.size(); j++ )
-					{
-						Cell* pC1 = pC->state.spring_attachments[j]; 
-						standard_elastic_contact_function(pC,pC->phenotype,pC1,pC1->phenotype,time_since_last_mechanics);  
-					}
-				}
-			}	
-		}
+		{ mechanics.compute_spring_attachments( time_since_last_mechanics ); }
 
 		// new March 2022: 
 		// run standard interactions (phagocytosis, attack, fusion) here 
@@ -252,14 +227,7 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		
 
 		// update positions 
-		
-		#pragma omp parallel for 
-		for( int i=0; i < (*all_cells).size(); i++ )
-		{
-			Cell* pC = (*all_cells)[i]; 
-			if( pC->is_out_of_domain == false && pC->is_movable)
-			{ pC->update_position(time_since_last_mechanics); }
-		}
+		mechanics.update_positions( time_since_last_mechanics ); 
 		
 		// Update cell indices in the container
 		for( int i=0; i < (*all_cells).size(); i++ )

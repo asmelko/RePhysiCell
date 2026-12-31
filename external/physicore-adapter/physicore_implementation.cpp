@@ -3,13 +3,15 @@
 #include <stdexcept>
 #include <typeinfo>
 
+#include "../../core/PhysiCell_main_mechanics_environment.h"
 #include "microenvironment_adapter.h"
 #include "physicore_core_entity.h"
 
 namespace BioFVM {
 
 physicore_implementation::physicore_implementation()
-	: microenvironment_(std::make_unique<physicore_microenvironment_adapter>(cells_))
+	: CoreImplementation(std::make_unique<PhysiCell::MainMechanicsEnvironment>()),
+	  microenvironment_(std::make_unique<physicore_microenvironment_adapter>(cells_))
 {}
 
 physicore_implementation::~physicore_implementation() = default;

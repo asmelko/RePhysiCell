@@ -10,7 +10,11 @@ namespace BioFVM {
 
 class physicore_microenvironment_adapter;
 
-/** @brief Simulation core running diffusion, secretion and uptake in PhysiCore. */
+/**
+ * @brief Simulation core running diffusion, secretion and uptake in PhysiCore.
+ *
+ * Mechanics is selected separately, see mechanics_adapter.h. The default is the legacy one.
+ */
 class physicore_implementation : public PhysiCell::CoreImplementation
 {
 	// Declared before the microenvironment, which keeps a reference to it.

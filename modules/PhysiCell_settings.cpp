@@ -80,6 +80,7 @@
 #include "../BioFVM/BioFVM_microenvironment.h"
 
 #ifdef CMAKE_BUILD
+	#include "../external/physicore-adapter/mechanics_adapter.h"
 	#include "../external/physicore-adapter/physicore_implementation.h"
 #endif
 
@@ -133,6 +134,31 @@ void load_biofvm_implementation()
 	CoreImplementation::set_instance( new MainCoreImplementation() );
 }
 
+void load_mechanics_implementation()
+{
+	// Mechanics does not depend on the BioFVM implementation. Without this option, the core keeps its own. 
+	std::string implementation = physicell_config_root.child("options").child("mechanics_implementation").text().as_string();
+	if (implementation.empty())
+		return;
+
+	std::unique_ptr<Mechanics_Environment_Interface> mechanics;
+	if (implementation == "legacy")
+	{ mechanics.reset( new MainMechanicsEnvironment() ); }
+	else if (implementation == "physicore")
+	{
+#ifdef CMAKE_BUILD
+		std::cout << "Using physicore mechanics implementation." << std::endl;
+		mechanics = create_physicore_mechanics();
+#else
+		throw std::invalid_argument("The physicore mechanics implementation is available only when PhysiCell is built with CMake");
+#endif
+	}
+	else
+	{ throw std::invalid_argument("Unknown mechanics implementation: " + implementation); }
+
+	CoreImplementation::get_instance()->set_mechanics_environment( std::move(mechanics) );
+}
+
 bool load_PhysiCell_config_file( std::string filename )
 {
 	if (!read_PhysiCell_config_file( filename ))
@@ -143,6 +169,7 @@ bool load_PhysiCell_config_file( std::string filename )
 	// now read the microenvironment (optional) 
 	
 	load_biofvm_implementation();
+	load_mechanics_implementation();
 
 	if( !microenvironment_i()->setup_microenvironment_from_XML( filename ) )
 	{
