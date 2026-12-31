@@ -49,10 +49,6 @@ void physicore_core_entity::update_voxel_index()
 		return;
 	}
 
-	// PhysiCore puts positions on the upper domain boundary past the last voxel, so move them negligibly inwards.
-	for (int d = 0; d < position.size(); ++d)
-		position[d] = std::min(position[d], mesh.bounding_box[3 + d] - 1e-9 * mesh.dx);
-
 	voxel_index_ = mesh.nearest_voxel_index(position);
 	sync_agent_activity();
 }
