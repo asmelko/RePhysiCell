@@ -38,8 +38,7 @@ void load_cell(Cell& cell, index_t i, mechanical_agent_data& data, const physico
 		data.velocity[i * dims + d] = 0;
 	}
 
-	// PhysiCore finds neighbors only for movable agents, but PhysiCell needs them for all cells.
-	data.state_data.is_movable[i] = uses_standard_velocity(cell);
+	data.state_data.is_movable[i] = cell.is_movable;
 	data.state_data.agent_type_index[i] = find_cell_definition_index(cell.type);
 	data.radius[i] = cell.phenotype.geometry.radius;
 
@@ -52,50 +51,21 @@ void load_cell(Cell& cell, index_t i, mechanical_agent_data& data, const physico
 				data.mechanics_data.cell_adhesion_affinities.begin() + i * data.agent_types_count);
 }
 
-// Same as in Cell::add_potentials(). The pressure from PhysiCore is not usable: it counts each pair twice, and
-// threads update it without synchronization.
-double simple_pressure(index_t i, const mechanical_agent_data& data)
-{
-	constexpr double scale = 0.027288820670331;
-	const index_t dims = data.base_data.dims;
-	const double* positions = data.base_data.positions.data();
-
-	double pressure = 0;
-	for (const index_t neighbor : data.state_data.neighbors[i])
-	{
-		double distance = 0;
-		for (index_t d = 0; d < dims; ++d)
-		{
-			const double difference = positions[i * dims + d] - positions[neighbor * dims + d];
-			distance += difference * difference;
-		}
-		distance = std::max(std::sqrt(distance), 0.00001);
-
-		const double overlap = 1 - distance / (data.radius[i] + data.radius[neighbor]);
-		if (overlap > 0)
-			pressure += overlap * overlap / scale;
-	}
-	return pressure;
-}
-
 // The rest of standard_update_cell_velocity(), with the forces between cells taken from PhysiCore
 void store_cell(Cell& cell, index_t i, const mechanical_agent_data& data, const std::vector<Cell*>& cells, double dt)
 {
 	if (cell.functions.add_cell_basement_membrane_interactions)
 		cell.functions.add_cell_basement_membrane_interactions(&cell, cell.phenotype, dt);
 
-	cell.state.simple_pressure = simple_pressure(i, data);
+	cell.state.simple_pressure = data.state_data.simple_pressure[i];
 
 	cell.state.neighbors.clear();
 	for (const index_t neighbor : data.state_data.neighbors[i])
 		cell.state.neighbors.push_back(cells[neighbor]);
 
-	if (cell.is_movable)
-	{
-		const index_t dims = data.base_data.dims;
-		for (index_t d = 0; d < dims; ++d)
-			cell.velocity[d] += data.velocity[i * dims + d];
-	}
+	const index_t dims = data.base_data.dims;
+	for (index_t d = 0; d < dims; ++d)
+		cell.velocity[d] += data.velocity[i * dims + d];
 
 	cell.update_motility_vector(dt);
 	cell.velocity += cell.phenotype.motility.motility_vector;
