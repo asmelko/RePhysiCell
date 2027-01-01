@@ -229,17 +229,8 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		// update positions 
 		mechanics.update_positions( time_since_last_mechanics ); 
 		
-		// Update cell indices in the container
-		for( int i=0; i < (*all_cells).size(); i++ )
-		{
-			Cell* pC = (*all_cells)[i];
-			if( !pC->is_out_of_domain && pC->is_movable )
-			{ pC->update_voxel_in_container(); }
-			// update_position() flags cells that moved out of the domain; still having a
-			// mechanics voxel means the cell has not been isolated yet
-			else if( pC->is_out_of_domain && pC->get_current_mechanics_voxel_index() >= 0 )
-			{ pC->isolate_from_domain(); }
-		}
+		// update cell indices in the container
+		mechanics.update_cell_container();
 		time_since_last_mechanics = 0.0; // reset and then increment below for next cycle
 	}
 

@@ -63,6 +63,20 @@ public:
 			{ pC->update_position(dt); }
 		}
 	}
+
+	void update_cell_container() override
+	{
+		for( int i=0; i < (*all_cells).size(); i++ )
+		{
+			Cell* pC = (*all_cells)[i];
+			if( !pC->is_out_of_domain && pC->is_movable )
+			{ pC->update_voxel_in_container(); }
+			// update_position() flags cells that moved out of the domain; still having a
+			// mechanics voxel means the cell has not been isolated yet
+			else if( pC->is_out_of_domain && pC->get_current_mechanics_voxel_index() >= 0 )
+			{ pC->isolate_from_domain(); }
+		}
+	}
 };
 
 } // namespace PhysiCell

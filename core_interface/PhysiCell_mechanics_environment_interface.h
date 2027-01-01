@@ -40,6 +40,14 @@ public:
 
 	/** @brief Move all movable cells, reset their velocities and flag those that left the domain. */
 	virtual void update_positions(double dt) = 0;
+
+	/**
+	 * @brief Bring the voxels of all cells up to date with their new positions.
+	 *
+	 * This covers the voxels in the Cell_Container and in the microenvironment. Cells that left the domain
+	 * are isolated from the other cells. Called right after update_positions().
+	 */
+	virtual void update_cell_container() = 0;
 };
 
 } // namespace PhysiCell

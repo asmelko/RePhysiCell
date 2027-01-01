@@ -123,6 +123,7 @@ public:
 	void initialize(const BioFVM::Cartesian_Mesh& mechanics_mesh) override;
 	void compute_velocities(double dt) override;
 	void compute_spring_attachments(double dt) override;
+	void update_cell_container() override;
 };
 
 void physicore_mechanics_adapter::initialize(const BioFVM::Cartesian_Mesh& mechanics_mesh)
@@ -232,6 +233,51 @@ void physicore_mechanics_adapter::compute_spring_attachments(double dt)
 		for (long long i = 0; i < cells_count; ++i)
 			store_springs(*cells[i], i, data, cells);
 	}
+}
+
+// Only cells that changed their voxel or left the domain modify the container and other cells. There are few of them,
+// so they are collected in parallel and then updated one by one, in the same order as in the original mechanics.
+void physicore_mechanics_adapter::update_cell_container()
+{
+	const std::vector<Cell*>& cells = *all_cells;
+	const auto cells_count = static_cast<long long>(cells.size());
+
+	std::vector<std::vector<Cell*>> changed_cells_of_threads(omp_get_max_threads());
+
+#pragma omp parallel
+	{
+		auto& changed = changed_cells_of_threads[omp_get_thread_num()];
+
+		// The static schedule gives each thread one range of cells, in the order of the threads.
+#pragma omp for schedule(static)
+		for (long long i = 0; i < cells_count; ++i)
+		{
+			Cell& cell = *cells[i];
+			const int voxel = cell.get_current_mechanics_voxel_index();
+
+			if (cell.is_out_of_domain)
+			{
+				if (voxel >= 0)
+					changed.push_back(&cell);
+			}
+			else if (cell.is_movable)
+			{
+				if (cell.get_container()->underlying_mesh.nearest_voxel_index(cell.position()) == voxel)
+					cell.update_voxel_index();
+				else
+					changed.push_back(&cell);
+			}
+		}
+	}
+
+	for (const auto& changed : changed_cells_of_threads)
+		for (Cell* cell : changed)
+		{
+			if (cell->is_out_of_domain)
+				cell->isolate_from_domain();
+			else
+				cell->update_voxel_in_container();
+		}
 }
 
 } // namespace
