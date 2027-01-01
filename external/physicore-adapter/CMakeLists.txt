@@ -3,7 +3,7 @@ target_compile_features(physicore_adapter PUBLIC cxx_std_20)
 
 # To use a local PhysiCore install instead of the release, configure with
 # -DFETCHCONTENT_SOURCE_DIR_PHYSICORE=<install prefix>
-set(PHYSICORE_VERSION "1.5.0-feature-mech-orig.5")
+set(PHYSICORE_VERSION "1.5.0-feature-mech-orig.6")
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(PHYSICORE_PACKAGE_URL
