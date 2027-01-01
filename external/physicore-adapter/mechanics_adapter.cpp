@@ -194,27 +194,38 @@ void physicore_mechanics_adapter::compute_spring_attachments(double dt)
 	const std::vector<Cell*>& cells = *all_cells;
 	const auto cells_count = static_cast<long long>(cells.size());
 
-	// The cells have not changed since compute_velocities(), so PhysiCore still has their neighbors.
-	auto& data = retrieve_agent_data(*environment_->agents);
-
-	// Cells without the standard velocity function may have different neighbors than PhysiCore found.
+	bool has_springs = false;
 	bool has_custom_neighbors = false;
-#pragma omp parallel for reduction(|| : has_custom_neighbors)
+#pragma omp parallel for reduction(|| : has_springs, has_custom_neighbors)
 	for (long long i = 0; i < cells_count; ++i)
 	{
-		load_springs(*cells[i], i, data);
-		has_custom_neighbors =
-			has_custom_neighbors || (!cells[i]->is_out_of_domain && !uses_standard_velocity(*cells[i]));
+		const Cell& cell = *cells[i];
+		has_springs =
+			has_springs || cell.phenotype.mechanics.attachment_rate > 0 || !cell.state.spring_attachments.empty();
+		has_custom_neighbors = has_custom_neighbors || (!cell.is_out_of_domain && !uses_standard_velocity(cell));
 	}
+
+	// Nothing to attach, detach or pull
+	if (!has_springs)
+		return;
+
+	// Cells without the standard velocity function may have different neighbors than PhysiCore found.
 	if (has_custom_neighbors)
 	{
 		MainMechanicsEnvironment::compute_spring_attachments(dt);
 		return;
 	}
 
+	// The cells have not changed since compute_velocities(), so PhysiCore still has their neighbors.
+	auto& data = retrieve_agent_data(*environment_->agents);
 	environment_->mechanics_timestep = dt;
+
 #pragma omp parallel
 	{
+#pragma omp for
+		for (long long i = 0; i < cells_count; ++i)
+			load_springs(*cells[i], i, data);
+
 		environment_->compute_spring_attachments();
 
 #pragma omp for
