@@ -117,7 +117,7 @@ void load_biofvm_implementation()
 	if (CoreImplementation::get_instance() != nullptr)
 		return;
 
-	std::string implementation = physicell_config_root.child("microenvironment_setup").attribute("implementation").as_string("legacy");
+	std::string implementation = physicell_config_root.child("options").child("biofvm_implementation").text().as_string("legacy");
 	if (implementation == "physicore")
 	{
 #ifdef CMAKE_BUILD
